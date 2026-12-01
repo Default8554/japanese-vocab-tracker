@@ -2245,9 +2245,8 @@ function renderStudyCard(){
   <div class="study-card-prompt">${esc(prompt)}</div>
   <div style="text-align:center"><button id="revealStudyAnswer" class="btn soft" type="button">${state.shown?'Hide answer':'Reveal answer'}</button></div>
   <div id="studyAnswer" class="study-answer ${state.shown?'show':''}">
-   <div class="study-answer-reading">${esc(reading)}</div>
-   <div class="study-answer-meaning">${esc(meaning)}</div>
-   ${sentence?`<div class="study-answer-context">${esc(sentence)}</div>`:''}
+   <div id="studyDictionaryAnswer" class="study-dictionary-answer">${jpdictReady?'Loading dictionary definition…':'Download / update the word dictionary first to show the dictionary definition.'}</div>
+   ${(!jpdictReady && (entry.reading||entry.meaning||entry.notes))?`<div class="study-answer-context">Saved note: ${esc([entry.reading,entry.meaning,entry.notes].filter(Boolean).join(' · '))}</div>`:''}
   </div>
   <div class="study-grade">
    <button class="btn danger" data-grade="again" type="button" ${state.shown?'':'disabled'}>Didn't know</button>
@@ -2261,16 +2260,21 @@ function renderStudyCard(){
   host.querySelector('#studyAnswer').classList.toggle('show',state.shown);
   host.querySelector('#revealStudyAnswer').textContent=state.shown?'Hide answer':'Reveal answer';
   host.querySelectorAll('[data-grade]').forEach(b=>b.disabled=!state.shown);
-  if(state.shown && (!entry.reading||!entry.meaning)){
+  if(state.shown){
    const dictBox=host.querySelector('#studyDictionaryAnswer');
-   if(dictBox)queryDictionary(entry.word,entry.word).then(result=>{
-    if(!dictBox.isConnected)return;
-    if(result?.found?.length){
-     const match=result.found[0].match;
-     const info=renderWordResult(match,entry.word);
-     dictBox.innerHTML=info;
-    }else dictBox.textContent='No dictionary definition found. You can add a reading and meaning under My vocabulary → Edit details.';
-   }).catch(()=>{if(dictBox?.isConnected)dictBox.textContent='Dictionary lookup unavailable. Check your internet connection.';});
+   if(dictBox){
+    if(!jpdictReady){dictBox.textContent='Dictionary not installed yet. Open Analyze Passage and choose Download / update word dictionary.';}
+    else {
+     dictBox.textContent='Looking up dictionary definition…';
+     queryDictionary(entry.word,entry.word).then(result=>{
+      if(!dictBox.isConnected)return;
+      if(result?.found?.length){
+       const match=result.found[0].match;
+       dictBox.innerHTML=renderWordResult(match,entry.word);
+      }else dictBox.textContent='No dictionary definition found for this entry.';
+     }).catch(()=>{if(dictBox?.isConnected)dictBox.textContent='Dictionary lookup unavailable. Check your internet connection.';});
+    }
+   }
   }
  });
  host.querySelectorAll('[data-grade]').forEach(btn=>btn.addEventListener('click',()=>{
