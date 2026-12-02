@@ -2283,17 +2283,21 @@ function renderStudyCard(){
    dictBox.textContent='Looking up the built-in dictionary…';
    // Fetch the definition from the dictionary already bundled/installed in this app.
    // The Next button is enabled immediately and never waits for the lookup to finish.
-   Promise.resolve().then(()=>queryDictionary(entry.word,entry.word)).then(result=>{
+   Promise.resolve().then(()=>window.getFlashcardDictionaryAnswer
+    ? window.getFlashcardDictionaryAnswer(entry.word)
+    : {notReady:true}
+   ).then(result=>{
     if(!dictBox.isConnected)return;
-    if(result?.found?.length){
-     dictBox.innerHTML=result.found.map(item=>renderWordResult(item.match,entry.word)).join('<hr class="study-dict-divider">');
+    if(result?.html){
+     dictBox.innerHTML=result.html;
     }else if(result?.notReady){
-     dictBox.innerHTML=savedFallback||'The dictionary is still loading or has not been installed in this browser yet. Use the dictionary setup in Analyze Passage, then reveal this card again.';
+     dictBox.innerHTML=savedFallback||'The dictionary is still loading. Hover over this word to confirm its dictionary entry.';
     }else{
      dictBox.innerHTML=savedFallback||'No dictionary definition was found for this word.';
     }
-   }).catch(()=>{
-    if(dictBox.isConnected)dictBox.innerHTML=savedFallback||'The dictionary lookup could not be completed. Check that the dictionary is installed and try this card again.';
+   }).catch(err=>{
+    console.warn('Flashcard dictionary lookup failed:',err);
+    if(dictBox.isConnected)dictBox.innerHTML=savedFallback||'No dictionary definition was found for this word. Hover over the word to see its dictionary entry.';
    });
    return;
   }
@@ -3904,6 +3908,18 @@ async function queryDictionary(surface,lemma){
  const out={found,source};dictResultCache.set(key,out);if(dictResultCache.size>500)dictResultCache.delete(dictResultCache.keys().next().value);
  return out;
 }
+// Share the exact same dictionary lookup and rendering path used by hover popups
+// with the flashcard UI. These functions live inside this IIFE, so expose a small
+// safe wrapper rather than calling their private names from the earlier app script.
+window.getFlashcardDictionaryAnswer = async function(word){
+ const result=await queryDictionary(word,word);
+ if(result.notReady)return {notReady:true};
+ if(!result.found?.length)return {found:false};
+ const best=result.found[0];
+ const matched=best.match;
+ const html=`<div class="jpdict-candidate">${renderWordResult(matched,word)}</div>`;
+ return {html,found:true};
+};
 function positionDictPopup(x,y){
  if(!popup?.classList.contains('show'))return;
  const margin=12,rect=popup.getBoundingClientRect();
