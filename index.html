@@ -192,6 +192,15 @@
 .study-card-progress span{display:block;height:100%;background:var(--green)}
 @media(max-width:520px){.study-grade{grid-template-columns:1fr}.study-options{align-items:stretch}.study-options select{flex:1}}
 
+
+/* Manual word-boundary editing in the analyzed passage. */
+.passage .passage-char{white-space:pre;}
+.passage .word-boundary-handle{display:none;vertical-align:middle;width:9px;min-width:9px;height:1.45em;margin:0 -2px;padding:0;border:0;border-radius:5px;background:#245d4b;color:#fff;font:900 12px/1 system-ui;cursor:ew-resize;touch-action:none;user-select:none;box-shadow:0 0 0 2px #fff;position:relative;z-index:1;}
+#passageView.boundary-edit-mode .word-boundary-handle{display:inline-flex;align-items:center;justify-content:center;}
+#passageView.boundary-edit-mode .jpdict-hover{ text-decoration:underline dotted rgba(36,93,75,.45); }
+#passageView .word-boundary-handle.dragging{position:fixed;z-index:10000;margin:0;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #245d4b33,0 2px 7px #0002;}
+@media(max-width:520px){.passage .word-boundary-handle{width:12px;min-width:12px;height:1.6em;font-size:13px;}}
+
 </style>
 </head>
 <body>
@@ -216,7 +225,8 @@
   </div>
   <div id="results" class="hidden">
     <div class="panel">
-      <div class="paneltop"><div><div class="ptitle">Passage results</div><div class="psub">Green = meaning and reading known. Muted gold = both known but slower recall. Amber = know the meaning but cannot read this spelling. Red = neither yet. Use ⊘ to skip false detections.</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="legend"><span class="tag known">✓ Meaning + reading</span><span class="tag rusty">◷ Rusty · still known</span><span class="tag meaning">🗣 Meaning only</span><span class="tag unknown">✕ Neither</span><span class="tag skipped">⊘ Skipped</span></div><button class="btn soft" id="downloadDiagnosticsBtn" type="button">Download diagnostic report ↓</button></div></div>
+      <div class="paneltop"><div><div class="ptitle">Passage results</div><div class="psub">Green = meaning and reading known. Muted gold = both known but slower recall. Amber = know the meaning but cannot read this spelling. Red = neither yet. Use ⊘ to skip false detections.</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="legend"><span class="tag known">✓ Meaning + reading</span><span class="tag rusty">◷ Rusty · still known</span><span class="tag meaning">🗣 Meaning only</span><span class="tag unknown">✕ Neither</span><span class="tag skipped">⊘ Skipped</span></div><button class="btn soft" id="editBoundariesBtn" type="button" aria-pressed="false">↔ Adjust word boundaries</button><button class="btn soft" id="downloadDiagnosticsBtn" type="button">Download diagnostic report ↓</button></div></div>
+      <div id="boundaryEditHint" class="note hidden" style="margin-bottom:10px">Drag the small handles at the start or end of a detected word. Move a start handle left to include the character before it, even if that character was mistakenly marked as a separate word. Your correction is saved and reused in future passages.</div>
       <div id="passageView" class="passage"></div>
       <div class="stats"><div class="stat"><b id="pendingInPassage">0</b>to classify</div><div class="stat"><b id="knownInPassage">0</b>meaning + reading</div><div class="stat"><b id="rustyInPassage">0</b>rusty · still known</div><div class="stat"><b id="meaningInPassage">0</b>meaning only</div><div class="stat"><b id="unknownInPassage">0</b>neither</div><div class="stat"><b id="skippedInPassage">0</b>skipped</div></div>
     </div>
@@ -496,7 +506,7 @@ const EXACT_GODAN={
 '話':'す','出':'す','返':'す','貸':'す',
 '行':'く','買':'う','会':'う','使':'う','思':'う','言':'う','待':'つ','持':'つ','立':'つ','帰':'る','取':'る','作':'る','入':'る','走':'る','知':'る','切':'る','降':'る','学':'ぶ','喋':'る','困':'る','放':'つ','叶':'う','願':'う','繋':'ぐ','伝':'える','咲':'く','住':'む','転':'ぶ','混':'む','並':'ぶ'
 };
-let vocab=[];let currentAnalysis=null;let toastTimer=0;let vocabPage=1;const VOCAB_PAGE_SIZE=24;let userLemmaOverrides={};let pendingRepair=null;let vocabLookup=null;let repairEntriesCache=null;let bulkImportInProgress=false;let kanaLexiconCache=null;let surfaceLexiconCache=null;let statusSaveTimer=0;let cachedMeaningCount=0;let vocabularyCountsReady=false;
+let vocab=[];let currentAnalysis=null;let toastTimer=0;let vocabPage=1;let boundaryEditMode=false;let boundaryDrag=null;const VOCAB_PAGE_SIZE=24;let userLemmaOverrides={};let pendingRepair=null;let vocabLookup=null;let repairEntriesCache=null;let bulkImportInProgress=false;let kanaLexiconCache=null;let surfaceLexiconCache=null;let statusSaveTimer=0;let cachedMeaningCount=0;let vocabularyCountsReady=false;
 // Meaning and reading are independent dimensions; rusty records both known with slower recall.
 // known = both recalled promptly; rusty = both known after a delay; meaning/reading = one skill only; unknown = neither.
 // pending means not assessed yet; skipped is a false-positive exclusion.
@@ -1435,6 +1445,7 @@ function buildDiagnosticReport(){
    afterLeadingParticleSplit:debug.afterLeadingParticleSplit,
    afterParticleTrim:debug.afterParticleTrim,
    trackedTokens:tokens.map(x=>({surface:x.surface,canonical:x.word,start:x.index,end:x.end})),
+   manualBoundaryCorrections:currentAnalysis.manualBoundaryCorrections||[],
    ignoredSegments:ignored,
    decisions:debug.decisions
   },
@@ -1462,31 +1473,189 @@ function downloadDiagnosticReport(){
   showToast(e.message||'Could not download the diagnostic report.');
  }
 }
+function passageCharsHtml(value,startIndex){
+ let html='',offset=startIndex;
+ for(const character of value){
+  const end=offset+character.length;
+  html+=`<span class="passage-char" data-char-start="${offset}" data-char-end="${end}">${esc(character)}</span>`;
+  offset=end;
+ }
+ return html;
+}
+function wordBoundaryHandle(tokenIndex,edge,boundary){
+ if(!boundaryEditMode)return '';
+ const label=edge==='start'?'word start':'word end';
+ return `<button class="word-boundary-handle" type="button" data-token-index="${tokenIndex}" data-edge="${edge}" data-boundary="${boundary}" aria-label="Drag ${label}" title="Drag to adjust the ${label}">⋮</button>`;
+}
 function renderAnalysis(preserveScroll=true){
  if(!currentAnalysis)return;
  const passageView=document.getElementById('passageView');
  const passageScroll=preserveScroll?passageView.scrollTop:0;
  const {text,tokens}=currentAnalysis;
  let out='',pos=0;
- for(const t of tokens){
+ for(let tokenIndex=0;tokenIndex<tokens.length;tokenIndex++){
+  const t=tokens[tokenIndex];
   if(t.index<pos)continue;
-  out+=esc(text.slice(pos,t.index));
+  out+=passageCharsHtml(text.slice(pos,t.index),pos);
   const entry=getEntry(t.word),status=normalizeStatus(entry?.status);
   const visualStatus=status;
-  out+=`<span class="${visualStatus} jpdict-hover" data-entry-key="${esc(entry?.key||identityKey(t.word))}" data-jpdict="${esc(entry?.word||t.word)}" data-jpdict-surface="${esc(t.surface)}" title="${esc(t.surface)} → ${esc(t.word)} · hover for reading and meaning">${esc(t.surface)}</span>`;
+  out+=wordBoundaryHandle(tokenIndex,'start',t.index);
+  out+=`<span class="${visualStatus} jpdict-hover" data-token-index="${tokenIndex}" data-entry-key="${esc(entry?.key||identityKey(t.word))}" data-jpdict="${esc(entry?.word||t.word)}" data-jpdict-surface="${esc(t.surface)}" title="${esc(t.surface)} → ${esc(t.word)} · hover for reading and meaning">${passageCharsHtml(text.slice(t.index,t.end),t.index)}</span>`;
+  out+=wordBoundaryHandle(tokenIndex,'end',t.end);
   pos=t.end;
  }
- out+=esc(text.slice(pos));
+ out+=passageCharsHtml(text.slice(pos),pos);
  passageView.innerHTML=out;
+ passageView.classList.toggle('boundary-edit-mode',boundaryEditMode);
+ const editButton=document.getElementById('editBoundariesBtn');
+ const editHint=document.getElementById('boundaryEditHint');
+ if(editButton){editButton.classList.toggle('primary',boundaryEditMode);editButton.setAttribute('aria-pressed',String(boundaryEditMode));editButton.textContent=boundaryEditMode?'✓ Finish adjusting':'↔ Adjust word boundaries';}
+ if(editHint)editHint.classList.toggle('hidden',!boundaryEditMode);
  const spanIndex=new Map();
  for(const span of passageView.querySelectorAll('[data-entry-key]')){const key=span.dataset.entryKey;let list=spanIndex.get(key);if(!list)spanIndex.set(key,list=[]);list.push(span);}
  currentAnalysis.passageSpanIndex=spanIndex;
  if(!preserveScroll){
   for(const id of ['rustyDetails','meaningDetails','readingDetails','dontKnowDetails','skippedDetails']){const d=document.getElementById(id);d.open=false;const list=d.querySelector('.review-bucket-list,.wordgrid');if(list){list.replaceChildren();delete list.dataset.rendered;delete list.dataset.limit;}}
  }
+ passageView.querySelectorAll('.word-boundary-handle').forEach(handle=>{
+  handle.addEventListener('pointerdown',beginWordBoundaryDrag);
+  handle.addEventListener('keydown',nudgeWordBoundaryWithKeyboard);
+ });
  renderReviewBuckets(preserveScroll);
  passageView.scrollTop=passageScroll;
 }
+function nearestPassageBoundary(clientX,clientY){
+ const chars=[...document.querySelectorAll('#passageView .passage-char')];
+ let best=null,bestDistance=Infinity;
+ for(const span of chars){
+  const rect=span.getBoundingClientRect();
+  if(!rect.width&&!rect.height)continue;
+  const y=rect.top+rect.height/2;
+  const candidates=[
+   {index:Number(span.dataset.charStart),x:rect.left},
+   {index:Number(span.dataset.charEnd),x:rect.right}
+  ];
+  for(const candidate of candidates){
+   const dx=clientX-candidate.x,dy=(clientY-y)*1.35;
+   const distance=dx*dx+dy*dy;
+   if(distance<bestDistance){bestDistance=distance;best=candidate.index;}
+  }
+ }
+ return best;
+}
+function clampWordBoundary(tokenIndex,edge,boundary){
+ const tokens=currentAnalysis?.tokens||[],token=tokens[tokenIndex];if(!token)return null;
+ // Let the handle cross into one neighboring token. On commit, that overlap is
+ // trimmed away from the neighbor, which supports fixing splits like や + ばいか → やばい.
+ const previousStart=tokenIndex>0?tokens[tokenIndex-1].index:0;
+ const nextEnd=tokenIndex<tokens.length-1?tokens[tokenIndex+1].end:currentAnalysis.text.length;
+ const minimum=edge==='start'?previousStart:token.index+1;
+ const maximum=edge==='start'?token.end-1:nextEnd;
+ return Math.max(minimum,Math.min(maximum,boundary));
+}
+function beginWordBoundaryDrag(event){
+ if(event.button!==0||!currentAnalysis)return;
+ const handle=event.currentTarget,tokenIndex=Number(handle.dataset.tokenIndex),edge=handle.dataset.edge;
+ const token=currentAnalysis.tokens[tokenIndex];if(!token)return;
+ event.preventDefault();event.stopPropagation();
+ boundaryDrag={handle,tokenIndex,edge,original:edge==='start'?token.index:token.end,proposed:edge==='start'?token.index:token.end,pointerId:event.pointerId};
+ handle.classList.add('dragging');
+ try{handle.setPointerCapture(event.pointerId);}catch{}
+ handle.style.left=`${event.clientX}px`;handle.style.top=`${event.clientY}px`;
+}
+function moveWordBoundaryDrag(event){
+ if(!boundaryDrag||event.pointerId!==boundaryDrag.pointerId)return;
+ const nearest=nearestPassageBoundary(event.clientX,event.clientY);if(nearest===null)return;
+ const bounded=clampWordBoundary(boundaryDrag.tokenIndex,boundaryDrag.edge,nearest);if(bounded===null)return;
+ boundaryDrag.proposed=bounded;
+ boundaryDrag.handle.dataset.boundary=String(bounded);
+ boundaryDrag.handle.style.left=`${event.clientX}px`;boundaryDrag.handle.style.top=`${event.clientY}px`;
+}
+function endWordBoundaryDrag(event){
+ if(!boundaryDrag||event.pointerId!==boundaryDrag.pointerId)return;
+ const drag=boundaryDrag;boundaryDrag=null;
+ drag.handle.classList.remove('dragging');drag.handle.style.left='';drag.handle.style.top='';
+ if(drag.proposed!==drag.original)applyWordBoundaryCorrection(drag.tokenIndex,drag.edge,drag.proposed);
+ else renderAnalysis(true);
+}
+function nudgeWordBoundaryWithKeyboard(event){
+ if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+ event.preventDefault();event.stopPropagation();
+ const handle=event.currentTarget,tokenIndex=Number(handle.dataset.tokenIndex),edge=handle.dataset.edge;
+ const current=Number(handle.dataset.boundary),step=event.key==='ArrowLeft'?-1:1;
+ const next=clampWordBoundary(tokenIndex,edge,current+step);
+ if(next!==null&&next!==current)applyWordBoundaryCorrection(tokenIndex,edge,next);
+}
+function rebuildUniqueWordsFromCurrentTokens(){
+ const unique=new Map();
+ for(const token of currentAnalysis.tokens){
+  const entry=getOrCreate(token.word,token.surface),word=entry.word,key=entry.key;
+  if(!unique.has(key))unique.set(key,{key,word,entry,surfaces:[],count:0});
+  const item=unique.get(key);item.count++;if(!item.surfaces.includes(token.surface))item.surfaces.push(token.surface);
+ }
+ currentAnalysis.unique=[...unique.values()];
+ currentAnalysis.reviewTotal=currentAnalysis.unique.filter(item=>normalizeStatus(getEntry(item.word)?.status)==='pending').length;
+ const rows=currentAnalysis.tokens.map(token=>({surface:token.surface,index:token.index,end:token.end,word:token.word}));
+ const tokenRows=debugTokenRows(rows);
+ if(currentAnalysis.debug){
+  currentAnalysis.debug.wordLikeSegments=tokenRows;
+  currentAnalysis.debug.afterKanaWordMerge=tokenRows;
+  currentAnalysis.debug.afterKnownSurfaceMerge=tokenRows;
+  currentAnalysis.debug.afterInflectionMerge=tokenRows;
+  currentAnalysis.debug.afterLeadingParticleSplit=tokenRows;
+  currentAnalysis.debug.afterParticleTrim=tokenRows;
+ }
+}
+function applyWordBoundaryCorrection(tokenIndex,edge,boundary){
+ if(!currentAnalysis)return;
+ const token=currentAnalysis.tokens[tokenIndex];if(!token)return;
+ const old={surface:token.surface,index:token.index,end:token.end,word:token.word};
+ const tokens=currentAnalysis.tokens;
+ if(edge==='start'){
+  // Remove any neighboring token fragments that the new word boundary absorbs.
+  for(const other of [...tokens]){
+   if(other===token||other.index>=old.index)continue;
+   if(other.end>boundary){
+    if(other.index<boundary){other.end=boundary;other.surface=currentAnalysis.text.slice(other.index,other.end);}
+    else tokens.splice(tokens.indexOf(other),1);
+   }
+  }
+  token.index=boundary;
+ }else{
+  for(const other of [...tokens]){
+   if(other===token||other.index<=old.index)continue;
+   if(other.index<boundary){
+    if(other.end>boundary){other.index=boundary;other.surface=currentAnalysis.text.slice(other.index,other.end);}
+    else tokens.splice(tokens.indexOf(other),1);
+   }
+  }
+  token.end=boundary;
+ }
+ token.surface=currentAnalysis.text.slice(token.index,token.end);
+ if(!token.surface){token.index=old.index;token.end=old.end;token.surface=old.surface;return;}
+ // A manually selected surface becomes an exact personal recognition override.
+ // This prevents a future analysis from splitting the corrected expression again.
+ userLemmaOverrides[token.surface]=token.surface;
+ token.word=token.surface;
+ token.dictMatchedBy=token.surface;
+ token.dictMatchType='manual word-boundary correction';
+ token.dictPos=[];
+ const entry=getOrCreate(token.surface,token.surface);
+ token.word=entry.word;
+ if(!currentAnalysis.manualBoundaryCorrections)currentAnalysis.manualBoundaryCorrections=[];
+ currentAnalysis.manualBoundaryCorrections.push({oldSurface:old.surface,newSurface:token.surface,oldStart:old.index,oldEnd:old.end,newStart:token.index,newEnd:token.end,edge});
+ if(currentAnalysis.debug?.decisions){
+  const row=currentAnalysis.debug.decisions.find(item=>item.index===old.index&&item.end===old.end&&item.surface===old.surface&&item.decision==='tracked');
+  if(row){row.surface=token.surface;row.index=token.index;row.end=token.end;row.canonical=token.word;row.reason='manual word-boundary correction';row.matchType='manual word-boundary correction';}
+ }
+ saveCorrections();
+ rebuildUniqueWordsFromCurrentTokens();
+ save();updateCount();
+ if(document.getElementById('page-words').classList.contains('active'))renderVocab();
+ renderAnalysis(true);
+ showToast(`Word corrected to 「${token.surface}」 and saved for future passages.`);
+}
+
 function renderReviewBucketRows(id,items,kind){
  const list=document.getElementById(id);if(!list)return;
  const scrollTop=list.scrollTop,fragment=document.createDocumentFragment();
@@ -2120,6 +2289,10 @@ function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classLis
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.getElementById('analyzeBtn').addEventListener('click',analyzePassage);
 document.getElementById('downloadDiagnosticsBtn').addEventListener('click',downloadDiagnosticReport);
+document.getElementById('editBoundariesBtn').addEventListener('click',()=>{boundaryEditMode=!boundaryEditMode;if(currentAnalysis)renderAnalysis(true);});
+document.addEventListener('pointermove',moveWordBoundaryDrag);
+document.addEventListener('pointerup',endWordBoundaryDrag);
+document.addEventListener('pointercancel',endWordBoundaryDrag);
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
  const active=document.activeElement;if(active&&(/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)||active.isContentEditable))return;
