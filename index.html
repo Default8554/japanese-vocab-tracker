@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Japanese Word Tracker">
-<title>Japanese Word Tracker v51 — Occurrence-Specific Boundary Editor</title>
+<title>Japanese Word Tracker v65 — Add / Shorten / Remove Passage Words</title>
 <style>
 :root{--bg:#f5f6f2;--panel:#fff;--ink:#202a23;--muted:#6e7b72;--line:#e2e8e1;--green:#176b4b;--greenbg:#e5f3eb;--red:#b9433e;--redbg:#fbe9e7;--accent:#245d4b;--amber:#986114;--amberbg:#fff3d8;--shadow:0 9px 28px rgba(26,39,29,.055);--r:18px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #245d4b33;outline-offset:2px}.top{position:sticky;top:0;z-index:5;background:#f5f6f2ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.topin{max-width:1080px;margin:auto;padding:12px 24px;display:flex;align-items:center;gap:22px;min-height:72px}.brand{display:flex;align-items:center;gap:11px;min-width:190px}.mark{width:40px;height:40px;border-radius:13px;background:var(--accent);color:#fff;display:grid;place-items:center;font:700 22px Georgia,serif}.brand b{display:block;font-size:15px;letter-spacing:-.02em}.brand small{display:block;color:var(--muted);font-size:11px}.nav{display:flex;gap:5px;flex:1}.nav button{border:0;background:transparent;border-radius:10px;padding:9px 12px;color:var(--muted);font-size:13px;font-weight:700}.nav button.active,.nav button:hover{background:#e7eee8;color:var(--accent)}.counter{margin-left:0;text-align:right;border:1px solid #dce8df;background:#f7fbf8;border-radius:13px;padding:7px 13px;min-width:115px}.counter strong{display:block;color:var(--green);font-size:25px;line-height:1.05;letter-spacing:-.05em}.counter span{font-size:10px;color:var(--muted);font-weight:750;letter-spacing:.04em}.counter-group{margin-left:auto;display:flex;gap:7px;align-items:stretch}.main{max-width:1080px;margin:auto;padding:34px 24px 70px}.page{display:none}.page.active{display:block}.heading{margin-bottom:22px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--green);font-weight:800;margin-bottom:7px}.h1{font-size:clamp(28px,4vw,36px);line-height:1.12;letter-spacing:-.05em;margin:0;font-weight:800}.desc{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:720px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:21px;margin-bottom:15px}.paneltop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.ptitle{font-weight:780;font-size:15px;letter-spacing:-.02em}.psub{color:var(--muted);font-size:12px;margin-top:3px}.textarea{display:block;width:100%;min-height:175px;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:14px 16px;background:#fff;font-size:17px;line-height:1.85;color:var(--ink)}.field{border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:13px;background:#fff;color:var(--ink);min-width:0}.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:11px;font-size:13px;font-weight:720;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.soft{background:#edf4ef;border-color:#dfe9e1;color:var(--green)}.btn:disabled{opacity:.55;cursor:wait}.note{background:#f8faf6;border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:#5d6b60;font-size:12px;line-height:1.65}.stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.stat{background:#f8faf7;border:1px solid var(--line);padding:8px 11px;border-radius:11px;font-size:12px;color:var(--muted)}.stat b{color:var(--ink);font-size:15px;margin-right:4px}.passage{font-size:21px;line-height:2.2;white-space:pre-wrap;overflow-wrap:anywhere}.passage .unknown{background:#fbe5e2;border-radius:5px;padding:1px 2px}.passage .known{background:#e2f2e8;border-radius:5px;padding:1px 2px}.passage .meaning{background:#fff0cf;border-radius:5px;padding:1px 2px}.passage .reading{background:#fbe5e2;border-radius:5px;padding:1px 2px}.passage .pending{background:#eef0ed;border-bottom:1px dashed #8d998f;border-radius:4px;padding:1px 2px}.passage .ignored{color:inherit}
@@ -197,35 +197,60 @@
 @media(max-width:520px){.study-grade{grid-template-columns:1fr}.study-options{align-items:stretch}.study-options select{flex:1}}
 
 
-/* Occurrence-specific passage boundary editor + touch-safe reading area. */
-html,body{max-width:100%;overflow-x:hidden;touch-action:pan-y;}
+/* v64: fast incremental split/extend/merge with debounced persistence. */
+html,body{max-width:100%;overflow-x:hidden;}
 .top{padding-top:env(safe-area-inset-top,0px);}
-#passageView{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;}
-#passageView *{-webkit-user-drag:none;}
-#passageView .passage-char{white-space:pre;user-select:none;-webkit-user-select:none;}
-#passageView .passage-word{border-radius:5px;touch-action:pan-y;}
-#passageView.boundary-edit-mode .passage-word{cursor:pointer;}
-#passageView.boundary-edit-mode .passage-word.selected-word{outline:2px solid #245d4b99;outline-offset:2px;background:#eaf3ed;}
-#passageView .word-boundary-control{display:none;position:relative;vertical-align:middle;width:18px;height:1.75em;margin:0 -7px;z-index:4;}
-#passageView.boundary-edit-mode .word-boundary-control{display:inline-block;}
-#passageView .word-boundary-control .boundary-delete{right:-12px;top:-19px;}
-#passageView .word-boundary-handle{display:none;vertical-align:middle;width:18px;min-width:18px;height:1.75em;margin:0 -7px;padding:0;border:0;border-radius:6px;background:#176b4b;color:#fff;font:900 14px/1 system-ui;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 2px #fff;position:relative;z-index:4;align-items:center;justify-content:center;}
-#passageView.boundary-edit-mode .word-boundary-handle{display:inline-flex;}
-#passageView .word-boundary-handle.dragging{position:fixed;z-index:10000;margin:0;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #245d4b33,0 2px 7px #0002;}
-#passageView .passage-boundary-wrap{display:inline-block;position:relative;vertical-align:middle;width:13px;height:1.75em;margin:0 -5px;z-index:8;}
-#passageView .passage-boundary{display:none;position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;touch-action:manipulation;}
-#passageView .passage-boundary:before{content:"";position:absolute;left:5px;top:14%;height:72%;width:3px;border-radius:4px;background:#8b9b8e;box-shadow:0 0 0 2px #fff;}
-#passageView.boundary-edit-mode .passage-boundary{display:block;}
-#passageView .passage-boundary.selected:before{background:#176b4b;width:4px;}
-#passageView .boundary-delete{position:absolute;right:-13px;top:-22px;width:32px;height:32px;border:1px solid #e2b4b0;border-radius:50%;background:#fff;color:#b9433e;font-size:22px;line-height:1;font-weight:800;display:grid;place-items:center;padding:0;z-index:8;box-shadow:0 2px 8px #0002;touch-action:manipulation;}
+#passageView{max-width:100%;overflow-x:hidden;overscroll-behavior-x:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text;}
+#passageView.range-pick-mode{touch-action:auto;cursor:crosshair;user-select:text;-webkit-user-select:text;}
+#passageView.range-pick-mode .passage-word{cursor:crosshair;}
+#passageView .passage-char{white-space:pre;}
+#passageView.boundary-edit-mode .passage-word{cursor:pointer;touch-action:manipulation;text-decoration:underline dotted rgba(36,93,75,.48);text-underline-offset:4px;}
+#passageView.boundary-edit-mode .passage-word.selected-word{outline:2px solid #176b4b;background:#e5f3eb;outline-offset:2px;border-radius:5px;box-shadow:0 0 0 3px #245d4b20;}
+.boundary-editor{position:sticky;bottom:8px;z-index:9;margin:14px 0 10px;padding:14px;border:1px solid #cbdccf;border-radius:15px;background:rgba(250,253,250,.98);box-shadow:0 8px 28px rgba(26,39,29,.13);backdrop-filter:blur(10px);}
+.boundary-editor-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.boundary-editor-kicker{font-size:12px;font-weight:850;letter-spacing:.02em;color:var(--accent);}
+.boundary-editor-help{font-size:11px;color:var(--muted);line-height:1.5;margin-top:3px;}
+.boundary-editor-status{font-size:10px;color:var(--green);font-weight:750;white-space:nowrap;padding:4px 7px;border-radius:20px;background:#e8f4eb;}
+.boundary-editor-empty{padding:12px 0 2px;color:var(--muted);font-size:12px;}
+.boundary-editor-wordline{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.boundary-editor-label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:850;}
+#boundaryEditorWord{font-size:22px;line-height:1.35;overflow-wrap:anywhere;}
+.boundary-editor-section{margin-top:12px;}
+.boundary-split-points{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-top:8px;}
+.boundary-editor-char{display:inline-flex;align-items:center;justify-content:center;min-width:26px;min-height:40px;padding:2px 3px;font-size:21px;line-height:1.2;color:var(--ink);}
+.boundary-cut{width:30px;min-width:30px;height:40px;border:1px solid #b9d4c0;border-radius:8px;background:#f0f7f1;color:var(--green);font-size:18px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation;}
+.boundary-cut:hover,.boundary-cut:focus-visible{background:#dcefe1;border-color:var(--green);}
+.boundary-editor-subnote{font-size:10px;color:var(--muted);margin-top:5px;}
+.boundary-editor-actions,.boundary-editor-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;}
+
+.boundary-editor-danger{border-color:#edc3bf!important;color:var(--red)!important;background:#fff8f7!important;}
+.boundary-editor-add-note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:6px;}
+.boundary-editor-preview{font-size:12px;color:var(--green);font-weight:750;overflow-wrap:anywhere;}
+.boundary-editor-actionrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+@media(max-width:650px){.boundary-editor-actionrow{display:grid;grid-template-columns:1fr 1fr}.boundary-editor-actionrow .btn{white-space:normal;}}
+.boundary-editor-footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-top:12px;}
+.boundary-editor .btn{min-height:40px;}
+.boundary-editor .btn:disabled{opacity:.38;cursor:not-allowed;}
+@media(max-width:650px){
+ #passageView{font-size:18px;line-height:2.1;max-height:42vh;padding-right:3px;}
+ .boundary-editor{bottom:4px;padding:12px;margin-top:12px;}
+ .boundary-editor-top{flex-direction:column;gap:6px;}
+ .boundary-editor-status{align-self:flex-start;}
+ .boundary-editor-actions{display:grid;grid-template-columns:1fr 1fr;}
+ .boundary-editor-actions .btn{padding:9px 8px;font-size:12px;}
+ .boundary-editor-footer{gap:6px;}
+ .boundary-editor-footer .btn{flex:1;padding:9px 8px;font-size:11px;}
+ .boundary-cut{width:36px;min-width:36px;height:44px;font-size:20px;}
+ .boundary-editor-char{min-height:44px;font-size:22px;}
+}
+@media(min-width:651px){.boundary-editor{max-width:100%;}.boundary-split-points{gap:4px;}}
 .jpdict-hover{cursor:pointer;text-decoration:underline dotted rgba(36,93,75,.42);text-underline-offset:3px;}
-@media(max-width:520px){#passageView{font-size:18px;line-height:2.1;padding-right:3px;}#passageView .word-boundary-control{width:28px;height:40px;margin:0 -8px;}#passageView .word-boundary-handle{width:28px;min-width:28px;margin:0;height:40px;}#passageView .passage-boundary-wrap{width:24px;height:40px;margin:0 -8px;}#passageView .passage-boundary:before{left:10px;width:3px;}#passageView .boundary-delete{width:40px;height:40px;font-size:24px;right:-16px;top:-25px;}}
 
 </style>
 </head>
 <body>
 <header class="top"><div class="topin">
-  <div class="brand"><div class="mark">語</div><div><b>Japanese Word Tracker</b><small>Version 51 · Meaning, reading, and recall speed tracked separately</small></div></div>
+  <div class="brand"><div class="mark">語</div><div><b>Japanese Word Tracker</b><small>Version 67 · Space-tolerant passage word selection</small></div></div>
   <nav class="nav"><button class="active" data-page="analyze">Analyze passage</button><button data-page="words">My vocabulary</button><button data-page="backup">Backup</button></nav>
   <div class="counter-group"><div class="counter"><strong id="knownCount">0</strong><span>MEANINGS KNOWN</span></div></div>
 </div></header>
@@ -241,13 +266,75 @@ html,body{max-width:100%;overflow-x:hidden;touch-action:pan-y;}
       <div id="lookupProgressWrap" class="hidden"><div id="lookupProgressLabel" class="lookup-small" style="margin-top:9px">Preparing dictionary…</div><div class="lookup-progress"><div id="lookupProgressBar"></div></div></div>
       <div id="lookupEngineError" class="note hidden" style="margin-top:9px"></div>
     </div>
-    <div class="actions"><span class="muted" id="engineStatus" style="font-size:11px">Checking text analysis support…</span><button class="btn primary" id="analyzeBtn">Find words I don't know →</button></div>
+    <div class="actions" style="align-items:flex-end">
+      <label style="display:grid;gap:4px;font-size:11px;font-weight:750;color:var(--muted)">Recognition engine
+        <select id="recognitionEngine" class="field" style="min-width:235px">
+          <option value="morphology" selected>Kuromojin morphology (recommended)</option>
+          <option value="10ten">10ten greedy matcher (legacy)</option>
+        </select>
+      </label>
+      <span class="muted" id="engineStatus" style="font-size:11px;flex:1;min-width:180px">Loading recognition engines…</span>
+      <button class="btn primary" id="analyzeBtn">Find words I don't know →</button>
+    </div>
+    <div class="lookup-small" style="margin-top:6px">The morphology engine performs sentence-level word segmentation and supplies parts of speech and dictionary forms. Its first use downloads a separate ~5 MB tokenizer dictionary. The legacy 10ten matcher remains available for comparison.</div>
   </div>
   <div id="results" class="hidden">
     <div class="panel">
-      <div class="paneltop"><div><div class="ptitle">Passage results</div><div class="psub">Green = meaning and reading known. Muted gold = both known but slower recall. Amber = know the meaning but cannot read this spelling. Red = neither yet. Use ⊘ to skip false detections.</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="legend"><span class="tag known">✓ Meaning + reading</span><span class="tag rusty">◷ Rusty · still known</span><span class="tag meaning">🗣 Meaning only</span><span class="tag unknown">✕ Neither</span><span class="tag skipped">⊘ Skipped</span></div><button class="btn soft" id="editBoundariesBtn" type="button" aria-pressed="false">Edit</button><button class="btn soft" id="downloadDiagnosticsBtn" type="button">Download diagnostic report ↓</button></div></div>
-      <div id="boundaryEditHint" class="note hidden" style="margin-bottom:10px">Tap a word to show its two boundary bars. Drag a bar to adjust the word, or tap a character inside the selected word again to split it. Tap a boundary, then ×, to merge the words. Changes apply only to this exact passage and occurrence.</div>
+      <div class="paneltop"><div><div class="ptitle">Passage results</div><div class="psub">Green = meaning and reading known. Muted gold = both known but slower recall. Amber = know the meaning but cannot read this spelling. Red = neither yet. Use ⊘ to skip false detections.</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="legend"><span class="tag known">✓ Meaning + reading</span><span class="tag rusty">◷ Rusty · still known</span><span class="tag meaning">🗣 Meaning only</span><span class="tag unknown">✕ Neither</span><span class="tag skipped">⊘ Skipped</span></div><button class="btn soft" id="editBoundariesBtn" type="button" aria-pressed="false">Edit boundaries</button><button class="btn soft" id="downloadDiagnosticsBtn" type="button">Download diagnostic report ↓</button></div></div>
       <div id="passageView" class="passage"></div>
+      <div id="boundaryEditHint" class="boundary-editor hidden" aria-live="polite">
+        <div class="boundary-editor-top">
+          <div>
+            <div class="boundary-editor-kicker">Word boundary editor</div>
+            <div class="boundary-editor-help">Select a word in the passage. Split at a character divider, extend it to absorb a missed character, or join it to a neighbor.</div>
+          </div>
+          <div class="boundary-editor-status" id="boundaryEditorStatus">Changes save automatically</div>
+        </div>
+        <div id="boundaryEditorEmpty" class="boundary-editor-empty">No word selected yet. Select any highlighted word in the passage to edit its boundaries.</div>
+        <div id="boundaryEditorSelected" class="hidden">
+          <div class="boundary-editor-wordline"><span class="boundary-editor-label">Selected word</span><strong id="boundaryEditorWord"></strong></div>
+          <div class="boundary-editor-section">
+            <div class="boundary-editor-label">Split inside this word</div>
+            <div id="boundarySplitPoints" class="boundary-split-points"></div>
+            <div id="boundarySplitNote" class="boundary-editor-subnote">Choose the divider between two characters.</div>
+          </div>
+          <div class="boundary-editor-actions">
+            <button class="btn soft" id="extendLeftBtn" type="button" disabled>← Extend left</button>
+            <button class="btn soft" id="extendRightBtn" type="button" disabled>Extend right →</button>
+          </div>
+          <div class="boundary-editor-subnote" id="boundaryExtendNote">Extension buttons show the exact character they will absorb. You can extend into a missed particle or auxiliary.</div>
+          <div class="boundary-editor-actions">
+            <button class="btn" id="mergePreviousBtn" type="button">← Merge with previous</button>
+            <button class="btn" id="mergeNextBtn" type="button">Merge with next →</button>
+          </div>
+          <div class="boundary-editor-section">
+            <div class="boundary-editor-label">Shorten or remove this word</div>
+            <div class="boundary-editor-actionrow">
+              <button class="btn" id="shortenLeftBtn" type="button" disabled>← Remove first character</button>
+              <button class="btn" id="shortenRightBtn" type="button" disabled>Remove last character →</button>
+              <button class="btn boundary-editor-danger" id="removePassageWordBtn" type="button" disabled>Remove this word from passage</button>
+            </div>
+            <div class="boundary-editor-subnote">Shortening leaves the removed character(s) as ordinary passage text. Removing untracks only this occurrence; it does not delete your saved vocabulary entry or alter the original text.</div>
+          </div>
+        </div>
+        <div class="boundary-editor-section" id="boundaryAddWordSection">
+          <div class="boundary-editor-label">Add a brand-new word</div>
+          <div class="boundary-editor-add-note">Drag-selecting can be awkward, especially on touchscreens. Use the two-tap picker: tap just before the first character, then just after the last character. You can still use normal text selection too.</div>
+          <div class="boundary-editor-actionrow">
+            <button class="btn soft" id="pickPassageRangeBtn" type="button">Choose text with two taps</button>
+            <button class="btn" id="cancelPassageRangePickBtn" type="button" hidden>Cancel</button>
+            <span class="boundary-editor-preview" id="passageRangePickStatus" aria-live="polite">No text range chosen.</span>
+          </div>
+          <div class="boundary-editor-actionrow">
+            <button class="btn primary" id="addSelectedWordBtn" type="button" disabled>Add selected text as a word</button>
+            <span class="boundary-editor-preview" id="boundaryAddPreview">No untracked text selected.</span>
+          </div>
+        </div>
+        <div class="boundary-editor-footer">
+          <button class="btn" id="undoBoundaryBtn" type="button" disabled>↶ Undo</button>
+          <button class="btn danger" id="resetBoundaryBtn" type="button">Reset to automatic boundaries</button>
+        </div>
+      </div>
       <div class="stats"><div class="stat"><b id="pendingInPassage">0</b>to classify</div><div class="stat"><b id="knownInPassage">0</b>meaning + reading</div><div class="stat"><b id="rustyInPassage">0</b>rusty · still known</div><div class="stat"><b id="meaningInPassage">0</b>meaning only</div><div class="stat"><b id="unknownInPassage">0</b>neither</div><div class="stat"><b id="skippedInPassage">0</b>skipped</div></div>
     </div>
     <div class="panel">
@@ -395,7 +482,7 @@ html,body{max-width:100%;overflow-x:hidden;touch-action:pan-y;}
 </section>
 
 <section class="page" id="page-backup">
-  <div class="heading"><div class="eyebrow">Keep your progress safe</div><h1 class="h1">Backup & restore</h1><p class="desc">Your vocabulary is saved in this browser on this computer. Export a backup periodically so you can move it to another browser or device.</p></div>
+  <div class="heading"><div class="eyebrow">Keep your progress safe</div><h1 class="h1">Backup & restore</h1><p class="desc">Your vocabulary is saved in this browser using IndexedDB, which supports larger collections than localStorage. Export a backup periodically so you can move it to another browser or device.</p></div>
   <div class="panel"><div class="paneltop"><div><div class="ptitle">Export your vocabulary</div><div class="psub">Downloads a JSON backup containing vocabulary entries, meaning/reading assessments, notes, corrections, and linked forms.</div></div></div><button id="exportBtn" class="btn primary">Download backup →</button></div>
   <div class="panel"><div class="paneltop"><div><div class="ptitle">Import a backup</div><div class="psub">Merges the backup with the vocabulary already in this browser.</div></div></div><label for="importFile" class="btn">Choose backup file</label><input id="importFile" class="fileinput" type="file" accept="application/json"><span id="importMessage" class="muted" style="font-size:12px;margin-left:8px"></span></div>
   <div class="note">No data is uploaded anywhere. Clearing this browser's site data can erase your progress, so keep a backup.</div>
@@ -404,10 +491,85 @@ html,body{max-width:100%;overflow-x:hidden;touch-action:pan-y;}
 <div id="toast" class="toast" role="status"></div>
 <script>
 'use strict';
+// v64: incremental vocabulary refresh, no forced review auto-scroll, and debounced boundary persistence for responsive split/extend/merge edits.
 // v48: preserves clear lexical compounds missed in isolated word-list scans and skips standalone grammar fragments; keeps context-sensitive expressions out of the override list.
 const STORAGE_KEY='jp-word-tracker-v1';
 const CORRECTIONS_KEY='jp-word-tracker-user-corrections-v1';
 const PASSAGE_BOUNDARIES_KEY='jp-word-tracker-passage-boundaries-v1';
+// Large vocabulary collections belong in IndexedDB, not localStorage's small quota.
+// The three legacy localStorage records are imported once and removed only after
+// the IndexedDB transaction commits successfully.
+const TRACKER_DB_NAME='jp-word-tracker-storage-v1';
+const TRACKER_DB_VERSION=1;
+const TRACKER_DB_STORE='records';
+let trackerDb=null;
+let trackerStorageMode='starting';
+let trackerPersistQueue=Promise.resolve();
+let trackerPersistRevision=0;
+function openTrackerDatabase(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('IndexedDB is unavailable in this browser.'));return;}
+  const request=indexedDB.open(TRACKER_DB_NAME,TRACKER_DB_VERSION);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(TRACKER_DB_STORE))db.createObjectStore(TRACKER_DB_STORE,{keyPath:'key'});};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error('Could not open browser database.'));
+  request.onblocked=()=>reject(new Error('The browser database is blocked by another open tracker tab. Close other tracker tabs and reload.'));
+ });
+}
+function trackerDbGet(db,key){
+ return new Promise((resolve,reject)=>{const tx=db.transaction(TRACKER_DB_STORE,'readonly'),req=tx.objectStore(TRACKER_DB_STORE).get(key);req.onsuccess=()=>resolve(req.result?.value);req.onerror=()=>reject(req.error||new Error('Could not read saved tracker data.'));});
+}
+function trackerDbPut(db,key,value){
+ return new Promise((resolve,reject)=>{const tx=db.transaction(TRACKER_DB_STORE,'readwrite');tx.objectStore(TRACKER_DB_STORE).put({key,value});tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('Could not save tracker data.'));tx.onabort=()=>reject(tx.error||new Error('Tracker save was interrupted.'));});
+}
+function trackerDbPutAll(db,records){
+ return new Promise((resolve,reject)=>{const tx=db.transaction(TRACKER_DB_STORE,'readwrite'),store=tx.objectStore(TRACKER_DB_STORE);for(const [key,value] of Object.entries(records))store.put({key,value});tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('Could not migrate tracker data.'));tx.onabort=()=>reject(tx.error||new Error('Tracker migration was interrupted.'));});
+}
+function queueTrackerWrite(key,value){
+ trackerPersistRevision++;
+ if(trackerStorageMode==='indexeddb'&&trackerDb){
+  trackerPersistQueue=trackerPersistQueue.then(()=>trackerDbPut(trackerDb,key,value)).catch(error=>{
+   console.error('IndexedDB tracker save failed',error);trackerStorageMode='memory-fallback';
+   showToast('Browser storage could not save your latest changes. Export a backup before closing this tab.');
+  });
+  return trackerPersistQueue;
+ }
+ if(trackerStorageMode==='localStorage'){
+  const legacyKey=key==='vocab'?STORAGE_KEY:key==='corrections'?CORRECTIONS_KEY:PASSAGE_BOUNDARIES_KEY;
+  try{localStorage.setItem(legacyKey,JSON.stringify(value));}
+  catch(error){console.error('Local tracker save failed',error);showToast('Browser storage is full. Export a backup before closing this tab.');}
+ }
+ return Promise.resolve();
+}
+function queueTrackerWriteAll(records){
+ trackerPersistRevision++;
+ if(trackerStorageMode==='indexeddb'&&trackerDb){
+  trackerPersistQueue=trackerPersistQueue.then(()=>trackerDbPutAll(trackerDb,records)).catch(error=>{
+   console.error('IndexedDB tracker batch save failed',error);trackerStorageMode='memory-fallback';
+   showToast('Browser storage could not save your latest edits. Export a backup before closing this tab.');
+  });
+  return trackerPersistQueue;
+ }
+ if(trackerStorageMode==='localStorage'){
+  const keyMap={vocab:STORAGE_KEY,corrections:CORRECTIONS_KEY,passageBoundaries:PASSAGE_BOUNDARIES_KEY};
+  try{for(const [key,value] of Object.entries(records))localStorage.setItem(keyMap[key],JSON.stringify(value));}
+  catch(error){console.error('Local tracker batch save failed',error);showToast('Browser storage is full. Export a backup before closing this tab.');}
+ }
+ return Promise.resolve();
+}
+function persistAllTrackerState(){
+ if(trackerStorageMode==='indexeddb'&&trackerDb){
+  const snapshot={vocab,corrections:userLemmaOverrides,passageBoundaries:passageBoundaryCorrections};
+  trackerPersistQueue=trackerPersistQueue.then(()=>trackerDbPutAll(trackerDb,snapshot));
+  return trackerPersistQueue;
+ }
+ try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(vocab));
+  localStorage.setItem(CORRECTIONS_KEY,JSON.stringify(userLemmaOverrides));
+  localStorage.setItem(PASSAGE_BOUNDARIES_KEY,JSON.stringify(passageBoundaryCorrections));
+  return Promise.resolve();
+ }catch(error){return Promise.reject(error);}
+}
 const PARTICLES=new Set(['は','が','を','に','で','と','へ','の','も','や','か','ね','よ','ぞ','さ','な','ば','とか','から','まで','より','だけ','しか','ばかり','ほど','くらい','ぐらい','って','など','ので','のに','けど','けれど','のは','には','では','とは','へは','にも','でも','について','に関して','に対して','によって','による','として','という','っていう','にとって','とともに','なら','ごとに','さえも']);
 const AUX=new Set(['ながら','です','でした','だ','だった','だっ','ます','ました','ません','ませんでした','ましょう','でしょう','じゃ','じゃない','ではない','ない','なかった','なく','なくて','らしい','よう','そう','っぽい','た','だ','て','で','した','たり','たら','なければ','ければ','たい','ですが','ずつ','かも','ぬ','られる','られ','れた','ろう','ろうと','だろう','だが','人組','と共に','られません','られませんでした','られます','られました','られない','られなかった','みたい','がち','たく','たら','たり','なければ','ければ','ならば','といった','たち','しょう','ますよ','ましたよ','ませんよ','ますね','ましたね','ませんね','たよ','たね','たな','たん','たんだ','たんです','だったよ','だったね','すよ','せん','てい','さん','くん','よね','しま']);
 const ENDING_PATTERNS=['なければ','ければ','たら','たり','ませんでした','ません','ました','ましょう','ます','たい','なかった','なくて','なく','ない','んでした','んだ','んで','した','た','ってきます','ってきた','っていく','っている','っていた','ています','ていました','ている','ていた','ておく','ておいた','てしまう','てしまった','てしまいます','てしまいました','てみる','てみた','てくる','てきた','ていく','ていった','している','していた','しています','していました','しました','します','しない','した','して','しく','しかった','くなかった','くない','くて','かった','いた','いて','いだ','いで','った','って','んだ','んで','べます','べました','べない','べなかった','べた','べて','みます','みました','みない','みなかった','みた','みて','ず','ば','ていませんでした','でいませんでした','ていません','でいません','ていなかった','でいなかった','ていない','でいない'];
@@ -527,7 +689,7 @@ const EXACT_GODAN={
 '話':'す','出':'す','返':'す','貸':'す',
 '行':'く','買':'う','会':'う','使':'う','思':'う','言':'う','待':'つ','持':'つ','立':'つ','帰':'る','取':'る','作':'る','入':'る','走':'る','知':'る','切':'る','降':'る','学':'ぶ','喋':'る','困':'る','放':'つ','叶':'う','願':'う','繋':'ぐ','伝':'える','咲':'く','住':'む','転':'ぶ','混':'む','並':'ぶ'
 };
-let vocab=[];let currentAnalysis=null;let toastTimer=0;let vocabPage=1;let boundaryEditMode=false;let boundaryDrag=null;let selectedWordIndex=null;let selectedBoundary=null;let passageBoundaryCorrections={};const VOCAB_PAGE_SIZE=24;let userLemmaOverrides={};let pendingRepair=null;let vocabLookup=null;let repairEntriesCache=null;let bulkImportInProgress=false;let kanaLexiconCache=null;let surfaceLexiconCache=null;let statusSaveTimer=0;let cachedMeaningCount=0;let vocabularyCountsReady=false;
+let vocab=[];let currentAnalysis=null;let toastTimer=0;let vocabPage=1;let boundaryEditMode=false;let selectedWordIndex=null;let boundaryUndoStack=[];let passageBoundaryCorrections={};const VOCAB_PAGE_SIZE=24;let userLemmaOverrides={};let pendingRepair=null;let vocabLookup=null;let repairEntriesCache=null;let bulkImportInProgress=false;let kanaLexiconCache=null;let surfaceLexiconCache=null;let statusSaveTimer=0;let cachedMeaningCount=0;let vocabularyCountsReady=false;
 // Meaning and reading are independent dimensions; rusty records both known with slower recall.
 // known = both recalled promptly; rusty = both known after a delay; meaning/reading = one skill only; unknown = neither.
 // pending means not assessed yet; skipped is a false-positive exclusion.
@@ -547,46 +709,78 @@ function mergeStatus(a,b){
  const reading=['known','rusty','reading'].includes(a)||['known','rusty','reading'].includes(b);
  return meaning&&reading?(a==='rusty'||b==='rusty'?'rusty':'known'):meaning?'meaning':reading?'reading':'unknown';
 }
-function load(){
- try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');vocab=Array.isArray(parsed)?parsed.filter(x=>x&&typeof x.key==='string'&&typeof x.word==='string'):[];}catch{vocab=[];}
- try{const corrections=JSON.parse(localStorage.getItem(CORRECTIONS_KEY)||'{}');userLemmaOverrides=corrections&&typeof corrections==='object'&&!Array.isArray(corrections)?corrections:{};}catch{userLemmaOverrides={};}
- try{const saved=JSON.parse(localStorage.getItem(PASSAGE_BOUNDARIES_KEY)||'{}');passageBoundaryCorrections=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};}catch{passageBoundaryCorrections={};}
- let queueMigrationDone=false,dimensionMigrationDone=false;try{queueMigrationDone=localStorage.getItem(REVIEW_QUEUE_MIGRATION_KEY)==='1';dimensionMigrationDone=localStorage.getItem(MEANING_READING_MIGRATION_KEY)==='1';}catch{}
+function isCorruptTranscriptPrefixForm(value){
+ if(typeof value!=='string'||value.length<8)return false;
+ return /^(?:（[^）\r\n]{1,16}）|[^\s（）()]{1,12}[）)])/u.test(value)
+  || /\n\s*\d{1,2}:\d{2}/u.test(value)
+  || /\b\d+\s+(?:seconds?|minutes?)\b/i.test(value);
+}
+async function load(){
+ const readLegacy=(key,fallback)=>{try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw);}catch{return fallback;}};
+ const legacyVocab=readLegacy(STORAGE_KEY,[]);
+ const legacyCorrections=readLegacy(CORRECTIONS_KEY,{});
+ const legacyBoundaries=readLegacy(PASSAGE_BOUNDARIES_KEY,{});
+ try{
+  trackerDb=await openTrackerDatabase();
+  const [dbVocab,dbCorrections,dbBoundaries]=await Promise.all([
+   trackerDbGet(trackerDb,'vocab'),trackerDbGet(trackerDb,'corrections'),trackerDbGet(trackerDb,'passageBoundaries')
+  ]);
+  vocab=Array.isArray(dbVocab)?dbVocab:(Array.isArray(legacyVocab)?legacyVocab:[]);
+  userLemmaOverrides=dbCorrections&&typeof dbCorrections==='object'&&!Array.isArray(dbCorrections)?dbCorrections:(legacyCorrections&&typeof legacyCorrections==='object'&&!Array.isArray(legacyCorrections)?legacyCorrections:{});
+  passageBoundaryCorrections=dbBoundaries&&typeof dbBoundaries==='object'&&!Array.isArray(dbBoundaries)?dbBoundaries:(legacyBoundaries&&typeof legacyBoundaries==='object'&&!Array.isArray(legacyBoundaries)?legacyBoundaries:{});
+  trackerStorageMode='indexeddb';
+ }catch(error){
+  console.warn('IndexedDB unavailable; using best-effort localStorage fallback.',error);
+  trackerStorageMode='localStorage';trackerDb=null;
+  vocab=Array.isArray(legacyVocab)?legacyVocab:[];
+  userLemmaOverrides=legacyCorrections&&typeof legacyCorrections==='object'&&!Array.isArray(legacyCorrections)?legacyCorrections:{};
+  passageBoundaryCorrections=legacyBoundaries&&typeof legacyBoundaries==='object'&&!Array.isArray(legacyBoundaries)?legacyBoundaries:{};
+ }
+ vocab=vocab.filter(x=>x&&typeof x.key==='string'&&typeof x.word==='string');
+ let queueMigrationDone=false,dimensionMigrationDone=false;
+ try{queueMigrationDone=localStorage.getItem(REVIEW_QUEUE_MIGRATION_KEY)==='1';dimensionMigrationDone=localStorage.getItem(MEANING_READING_MIGRATION_KEY)==='1';}catch{}
  vocab.forEach(x=>{
   x.forms=Array.isArray(x.forms)?x.forms:[x.word];
+  // Remove only unmistakable transcript-prefix strings created by the old surface-offset bug.
+  x.forms=x.forms.filter(form=>!isCorruptTranscriptPrefixForm(form));
+  if(!x.forms.includes(x.word))x.forms.unshift(x.word);
   const rawStatus=x.status;
   if(!dimensionMigrationDone&&rawStatus==='rusty'){x.status='rusty';delete x.needsMeaningReadingRecheck;}
   else x.status=normalizeStatus(rawStatus);
   if(x.status==='pending'&&x.needsMeaningReadingRecheck){x.status='rusty';delete x.needsMeaningReadingRecheck;}
   if(x.status==='rusty')delete x.needsMeaningReadingRecheck;
-  // Previous queue versions already distinguish pending from explicitly unknown.
-  // Only the old pre-queue format needs this one-time unknown → pending migration.
   if(!queueMigrationDone&&rawStatus==='unknown')x.status='pending';
   x.reading=typeof x.reading==='string'?x.reading:'';x.meaning=typeof x.meaning==='string'?x.meaning:'';x.notes=typeof x.notes==='string'?x.notes:'';
  });
  if(!queueMigrationDone){try{localStorage.setItem(REVIEW_QUEUE_MIGRATION_KEY,'1');localStorage.setItem(MEANING_READING_MIGRATION_KEY,'1');}catch{}}
  if(!dimensionMigrationDone){try{localStorage.setItem(MEANING_READING_MIGRATION_KEY,'1');}catch{}}
- migrateCanonicalEntries();save();
+ migrateCanonicalEntries();
+ if(trackerStorageMode==='indexeddb'){
+  // Commit the migrated data first. Only then remove the large legacy records,
+  // which immediately frees the exhausted localStorage quota.
+  await trackerDbPutAll(trackerDb,{vocab,corrections:userLemmaOverrides,passageBoundaries:passageBoundaryCorrections});
+  try{localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(CORRECTIONS_KEY);localStorage.removeItem(PASSAGE_BOUNDARIES_KEY);}catch{}
+ }else{
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(vocab));}catch(error){console.warn('Legacy vocabulary remains in memory; localStorage is full.',error);}
+ }
 }
 function flushStatusChanges(){
  if(!statusSaveTimer)return;
  clearTimeout(statusSaveTimer);statusSaveTimer=0;
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(vocab));}
- catch(e){console.error('Could not persist vocabulary status changes',e);}
+ queueTrackerWrite('vocab',vocab);
 }
 function scheduleStatusSave(){
- // Status changes do not alter identity indexes. Batch rapid card selections into one lower-priority write.
  if(statusSaveTimer)return;
- statusSaveTimer=setTimeout(()=>{statusSaveTimer=0;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(vocab));}catch(e){console.error('Could not persist vocabulary status changes',e);showToast('Could not save the latest review changes. Export a backup and check browser storage.');}},800);
+ statusSaveTimer=setTimeout(()=>{statusSaveTimer=0;queueTrackerWrite('vocab',vocab);},800);
 }
-window.addEventListener('pagehide',flushStatusChanges);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushStatusChanges();});
+window.addEventListener('pagehide',()=>{flushStatusChanges();flushBoundaryEditPersistence();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flushStatusChanges();flushBoundaryEditPersistence();}});
 function save(){
  if(statusSaveTimer){clearTimeout(statusSaveTimer);statusSaveTimer=0;}
- localStorage.setItem(STORAGE_KEY,JSON.stringify(vocab));
+ queueTrackerWrite('vocab',vocab);
  vocabLookup=null;repairEntriesCache=null;kanaLexiconCache=null;surfaceLexiconCache=null;
 }
-function saveCorrections(){localStorage.setItem(CORRECTIONS_KEY,JSON.stringify(userLemmaOverrides));surfaceLexiconCache=null;}
+function saveCorrections(){queueTrackerWrite('corrections',userLemmaOverrides);surfaceLexiconCache=null;}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function norm(s){return String(s||'').normalize('NFKC').replace(/[\s　]/g,'').toLowerCase()}
 // Curated, high-confidence spelling variants. Common kana spellings and their
@@ -686,6 +880,9 @@ function migrateCanonicalEntries(){
  vocab=[...grouped.values()];const now=Date.now();for(const entry of vocab){if(!entry.firstSeen)entry.firstSeen=now;if(!entry.lastSeen)entry.lastSeen=entry.firstSeen;}
 }
 function canonicalize(surface){
+   // Built-in corrections reflect verified Japanese morphology and take
+   // precedence over stale aliases imported from older greedy-tokenizer runs.
+   if(typeof TENTEN_CANONICAL_OVERRIDES!=='undefined'&&TENTEN_CANONICAL_OVERRIDES[surface])return TENTEN_CANONICAL_OVERRIDES[surface];
    if(userLemmaOverrides[surface])return userLemmaOverrides[surface];
    if(SPECIAL_LEMMAS[surface])return SPECIAL_LEMMAS[surface];
   if(EXACT_LEMMAS[surface])return EXACT_LEMMAS[surface];
@@ -1065,7 +1262,7 @@ const TENTEN_PROTECTED_LEXICAL_PREFIXES=new Map([
  ['へ',['へた','へい','へん']],
  ['が',['がん','がく','がっこう']]
 ]);
-const TENTEN_CANONICAL_OVERRIDES=Object.freeze({'行ったり来たり':'行ったり来たり','思い出す':'思い出す','思い出':'思い出','そして':'そして','いいえ':'いいえ','または':'または','すなわち':'すなわち','ちなみに':'ちなみに','いいとも':'いいとも','だけど':'だけど','なぜならば':'なぜならば','なぜなら':'なぜなら','しかも':'しかも','蛇行':'蛇行','亀裂':'亀裂','蛇口':'蛇口','鶏卵':'鶏卵','トヨタ':'トヨタ','放題':'放題','年生':'年生','丁目':'丁目','いかん':'いかん','でも':'でも','ねぇ':'ねえ','なんだ':'なんだ','したい':'する','なって':'なる','なってた':'なる','なっている':'なる','なっていた':'なる','になってた':'なる','になっている':'なる','になっていた':'なる','キミ':'君','できねえ':'できる','できねぇ':'できる','止めらんない':'止める','止めらんねえ':'止める','止めらんねぇ':'止める','しちゃった':'する','くんない':'くれる','くんねえ':'くれる','くんねぇ':'くれる','いて':'いる','メラリ':'メラリ','牛若丸':'牛若丸','楊貴妃':'楊貴妃'});
+const TENTEN_CANONICAL_OVERRIDES=Object.freeze({'就活生':'就活生','よろしく':'よろしく','および':'及び','ほら':'ほら','うわ':'うわっ','そっか':'そっか','わけないです':'わけ','いかない':'行く','空気だまり':'空気だまり','すいませんでした':'すいません','スゴい':'凄い','スゴく':'凄い','質問せえへん':'質問する','えっ':'えっ','行ったり来たり':'行ったり来たり','思い出す':'思い出す','思い出':'思い出','そして':'そして','いいえ':'いいえ','または':'または','すなわち':'すなわち','ちなみに':'ちなみに','いいとも':'いいとも','だけど':'だけど','なぜならば':'なぜならば','なぜなら':'なぜなら','しかも':'しかも','蛇行':'蛇行','亀裂':'亀裂','蛇口':'蛇口','鶏卵':'鶏卵','トヨタ':'トヨタ','放題':'放題','年生':'年生','丁目':'丁目','いかん':'いかん','でも':'でも','ねぇ':'ねえ','なんだ':'なんだ','したい':'する','なって':'なる','なってた':'なる','なっている':'なる','なっていた':'なる','になってた':'なる','になっている':'なる','になっていた':'なる','キミ':'君','できねえ':'できる','できねぇ':'できる','止めらんない':'止める','止めらんねえ':'止める','止めらんねぇ':'止める','しちゃった':'する','くんない':'くれる','くんねえ':'くれる','くんねぇ':'くれる','いて':'いる','メラリ':'メラリ','牛若丸':'牛若丸','楊貴妃':'楊貴妃'});
 const TENTEN_ALWAYS_SKIP_AUXILIARIES=new Set(['だろう','でしょう','だった','でした','です','んだい','んだ','だ']);
 const TENTEN_EXCLUDED_POS=new Set(['prt','aux','aux-v','aux-adj','conj','pref','suf','n-pref','n-suf','ctr']);
 function tentenNormalize(value){return String(value||'').normalize('NFKC').normalize('NFC').replace(/\u200c/g,'');}
@@ -1187,7 +1384,7 @@ function tentenFindOverrideAt(text,index){
  const candidates=[...Object.keys(userLemmaOverrides),...Object.keys(TENTEN_CANONICAL_OVERRIDES)].sort((a,b)=>b.length-a.length);
  for(const surface of candidates){
   if(surface&&text.startsWith(surface,index)){
-   const lemma=userLemmaOverrides[surface]||TENTEN_CANONICAL_OVERRIDES[surface];
+   const lemma=TENTEN_CANONICAL_OVERRIDES[surface]||userLemmaOverrides[surface];
    if(lemma)return {surface,lemma};
   }
  }
@@ -1210,11 +1407,86 @@ async function tentenSearchAt(text,offset){
   input:normalized,inputLengths,noSplitMask,maxResults:TENTEN_QUERY_LIMIT
  });
 }
-async function analyzeSegments(text){
+// Detect repeated transcript speaker labels and repeated name+honorific
+// mentions before tokenization. JMdict is not a name dictionary, so 10ten can
+// otherwise split a name such as ひろゆき into unrelated headwords (ひろ + 雪).
+function tentenBuildTranscriptMetadataSpans(text){
+ const spans=[];
+ const add=(start,end,reason)=>{
+  if(!(end>start))return;
+  spans.push({start,end,reason});
+ };
+ const isJapaneseName=value=>/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u.test(value);
+ const labelCounts=new Map(),labelMatches=[];
+ const labelRx=/[（(]([^（）()]{2,10})[）)]/gu;
+ for(const match of text.matchAll(labelRx)){
+  const label=match[1].trim();
+  if(!isJapaneseName(label))continue;
+  labelCounts.set(label,(labelCounts.get(label)||0)+1);
+  labelMatches.push({label,start:match.index,end:match.index+match[0].length});
+ }
+ const speakerNames=new Set([...labelCounts].filter(([,count])=>count>=2).map(([label])=>label));
+ for(const item of labelMatches){
+  if(speakerNames.has(item.label))add(item.start,item.end,'repeated transcript speaker label');
+ }
+ // Suppress the same speaker name when it is spoken or mentioned outside the
+ // parenthesized cue. Require a plausible name boundary to avoid substring hits.
+ for(const name of speakerNames){
+  let from=0,at;
+  while((at=text.indexOf(name,from))!==-1){
+   from=at+name.length;
+   let end=from;
+   const suffix=text.slice(end).match(/^(?:さん|君|くん)/u);
+   if(suffix)end+=suffix[0].length;
+   const tail=text.slice(end);
+   if(suffix||!tail||/^[\s、。！？!?」』）)。，]/u.test(tail)||/^(?:です|だ|は|が|の|も|を|に|と|って|から|まで)/u.test(tail)){
+    // Don't add a duplicate span inside a parenthesized label; the label span
+    // already covers it and is preferred below.
+    add(at,end,'detected transcript speaker name');
+   }
+  }
+ }
+ // Repeated two-to-four-kanji forms immediately before さん / 君 are likely
+ // personal names in transcripts (e.g. 西村さん, 立石さん, 五路君).
+ const commonHonorificNouns=new Set(['学生','先生','患者','社長','部長','課長','先輩','後輩','社員','店員','友達','家族','相手','自分','男性','女性','彼氏','彼女','皆様']);
+ const honorificCounts=new Map(),honorificRx=/([\p{Script=Han}]{2,4})(?=さん|君|くん)/gu;
+ for(const match of text.matchAll(honorificRx)){
+  const name=match[1];honorificCounts.set(name,(honorificCounts.get(name)||0)+1);
+ }
+ for(const [name,count] of honorificCounts){
+  if(count<3||commonHonorificNouns.has(name))continue;
+  let from=0,at;
+  while((at=text.indexOf(name,from))!==-1){
+   from=at+name.length;
+   let end=from;
+   // Include any remaining kanji in a full name before the honorific, e.g.
+   // 西村博之さん, when the surname 西村 is the repeated form elsewhere.
+   while(end<text.length&&text[end]!=='君'&&/[\p{Script=Han}]/u.test(text[end])&&end-at<8)end++;
+   const suffix=text.slice(end).match(/^(?:さん|君|くん)/u);
+   if(suffix){
+    add(at,end+suffix[0].length,'repeated name with honorific');
+   }else if(/^(?:です|だ|は|が|の|も|を|に|と|って|から|まで|、|。|？|！|\s)/u.test(text.slice(end))){
+    // Also suppress bare mentions such as 「五路です」 after the same name
+    // has already been identified from repeated forms like 「五路君」.
+    add(at,end,'detected transcript speaker name');
+   }
+  }
+ }
+ // Longest span wins when aliases overlap at the same starting character.
+ const byStart=new Map();
+ for(const span of spans){
+  const current=byStart.get(span.start);
+  if(!current||span.end>current.end)byStart.set(span.start,span);
+ }
+ return byStart;
+}
+
+async function analyzeSegments10ten(text){
  if(!window.TenTenDictionary?.isReady?.()||!window.TenTenCore?.isReady?.())throw new Error('Set up the word dictionary first using the Download / update word dictionary button above.');
  const tokens=[],decisions=[],rawSegments=[];
  const localHeadwords=tentenBuildLocalHeadwordIndex(),localForms=tentenBuildLocalFormIndex();
  const japaneseChar=window.TenTenCore.japaneseChar;
+ const transcriptMetadataSpans=tentenBuildTranscriptMetadataSpans(text);
  let i=0,steps=0;const progress=document.getElementById('engineStatus');
  const addIgnored=(surface,start,end,reason)=>{
   if(!surface)return;rawSegments.push({surface,index:start,end,isWordLike:false});
@@ -1232,6 +1504,51 @@ async function analyzeSegments(text){
   if(next<0){addIgnored(remaining,i,text.length,'punctuation, whitespace, or non-Japanese character');break;}
   if(next>0){addIgnored(text.slice(i,i+next),i,i+next,'punctuation, whitespace, or non-Japanese character');i+=next;}
   const previous=tokens[tokens.length-1];
+  // Names and speaker cues are metadata, not study vocabulary.
+  const metadataSpan=transcriptMetadataSpans.get(i);
+  if(metadataSpan){
+   addIgnored(text.slice(i,metadataSpan.end),i,metadataSpan.end,metadataSpan.reason);
+   i=metadataSpan.end;continue;
+  }
+  // Context resolves several frequent kana homographs that a longest-prefix
+  // dictionary search cannot disambiguate by itself.
+  if(text.startsWith('もうここ',i)){
+   addExplicitTracked('もう',i,'もう','contextual adverb before demonstrative');i+=2;
+   addExplicitTracked('ここ',i,'ここ','contextual demonstrative');i+=2;continue;
+  }
+  if(text.startsWith('どうきてる',i)){
+   addExplicitTracked('どう',i,'どう','contextual interrogative adverb');i+=2;
+   addExplicitTracked('きてる',i,'来る','colloquial 来ている form');i+=3;continue;
+  }
+  if(text.startsWith('していったら',i)){
+   addExplicitTracked('して',i,'する','する + て construction');i+=2;
+   addExplicitTracked('いった',i,'行く','auxiliary movement/aspect verb');i+=3;
+   addIgnored('ら',i,i+1,'conditional ending');i++;continue;
+  }
+  // Common polite verb + とかも is a verb followed by particles, not a noun
+  // ending in と followed by the homophone 鴨.
+  const politeParticlePhrases=[
+   ['やります','やる'],['します','する'],['あります','ある'],['なります','なる'],
+   ['できます','できる'],['います','いる'],['思います','思う'],['言います','言う'],
+   ['おります','おる'],['行きます','行く']
+  ];
+  const politeParticleMatch=politeParticlePhrases.find(([surface])=>text.startsWith(surface+'とかも',i));
+  if(politeParticleMatch){
+   const [surface,lemma]=politeParticleMatch;
+   addExplicitTracked(surface,i,lemma,'polite verb before particle sequence');i+=surface.length;
+   addIgnored('とかも',i,i+3,'particle construction とか + も');i+=3;continue;
+  }
+  // 〜ほうが after a clause is 方 + the case particle が, not 邦画.
+  if(text.startsWith('ほうが',i)&&/(?:た|る|い|の|ない|ます|だった|でした)$/u.test(text.slice(Math.max(0,i-8),i))){
+   addExplicitTracked('ほう',i,'方','contextual 〜ほうが construction');i+=2;
+   addIgnored('が',i,i+1,'case particle after 方');i++;continue;
+  }
+  // かも in かもしれない / かも分からない is grammatical, not 鴨.
+  const maybePhrase=text.slice(i).match(/^かも[ \u3000]*しれない(?:でした|です|だ)?/u);
+  if(maybePhrase){addIgnored(maybePhrase[0],i,i+maybePhrase[0].length,'modal grammar: かもしれない');i+=maybePhrase[0].length;continue;}
+  if(text.startsWith('かも分からん',i)||text.startsWith('かも分からない',i)||text.startsWith('かもわからん',i)||text.startsWith('かもわからない',i)){
+   addIgnored('かも',i,i+2,'modal grammar before 分からない');i+=2;continue;
+  }
   // A few colloquial phrases are split by generic segmenters into misleading
   // homophones. Keep the lexical content, but do not turn their grammar into words.
   const colloquialPhrase='どうしちゃったんだい';
@@ -1356,6 +1673,17 @@ async function analyzeSegments(text){
   steps++;
   if(steps%6===0){if(progress)progress.textContent=`10ten v1.29.0 recognition… ${tokens.length} words found`;await new Promise(resolve=>setTimeout(resolve,0));}
  }
+ // Defensive invariant: each tracked surface must equal the original passage slice.
+ // This guards against offset-property mistakes producing passage-prefix vocabulary forms.
+ for(const token of tokens){
+  const exactSurface=text.slice(token.index,token.end);
+  if(token.surface!==exactSurface){
+   token.surface=exactSurface;
+   token.dictMatchedBy=exactSurface;
+   if(token.outputRaw)token.outputRaw.surface=exactSurface;
+   if(token.outputDecision)token.outputDecision.surface=exactSurface;
+  }
+ }
  const rows=tokens.map(token=>({surface:token.surface,index:token.index,end:token.end,word:token.word}));
  const tokenRows=debugTokenRows(rows);
  return {tokens,debug:{rawSegments,wordLikeSegments:tokenRows,afterKanaWordMerge:tokenRows,afterKnownSurfaceMerge:tokenRows,afterInflectionMerge:tokenRows,afterLeadingParticleSplit:tokenRows,afterParticleTrim:tokenRows,decisions}};
@@ -1373,14 +1701,19 @@ function buildVocabLookup(){
  return index;
 }
 function getEntry(word){if(!vocabLookup)vocabLookup=buildVocabLookup();return vocabLookup.get(identityKey(word))||null;}
-function getOrCreate(word,surface){
+function getOrCreate(word,surface,options={}){
  if(!vocabLookup)vocabLookup=buildVocabLookup();
  const trustedWord=String(word||'').trim();
  const hasBuiltinOverride=Object.prototype.hasOwnProperty.call(TENTEN_CANONICAL_OVERRIDES,surface);
- const canonical=(userLemmaOverrides[surface]||TENTEN_CANONICAL_OVERRIDES[surface]||trustedWord||preferredSpelling(word)),key=identityKey(canonical);
- // Canonical expressions must not be captured by an older entry that merely
- // lists the whole expression as an alternate form of an unrelated headword.
- let e=hasBuiltinOverride?(vocab.find(x=>identityKey(x.word)===key)||null):(getEntry(word)||getEntry(canonical));
+ const strictCanonical=options?.strictCanonical===true;
+ const canonical=strictCanonical
+  ? (TENTEN_CANONICAL_OVERRIDES[surface]||trustedWord||preferredSpelling(word))
+  : (TENTEN_CANONICAL_OVERRIDES[surface]||userLemmaOverrides[surface]||trustedWord||preferredSpelling(word));
+ const key=identityKey(canonical);
+ // Morphological analyzers already provide dictionary lemmas. Do not let a
+ // historical alternate reading hijack that lemma (e.g. の -> 野 or よろしく -> よろしい).
+ const exactEntry=vocab.find(x=>identityKey(x.word||x.key)===key)||null;
+ let e=hasBuiltinOverride?exactEntry:(strictCanonical?exactEntry:(getEntry(word)||getEntry(canonical)));
  if(!e){e={id:uid(),key,word:canonical,status:'pending',forms:[],firstSeen:Date.now(),lastSeen:Date.now()};vocab.push(e);}
  e.key=identityKey(e.word);
  for(const form of [canonical,word,surface]){
@@ -1426,7 +1759,8 @@ function isSafeTextBoundary(text,offset){
 }
 function restorePassageBoundaryCorrection(text,tokens){
  const saved=passageBoundaryCorrections[text];
- if(!saved||saved.text!==text||!Array.isArray(saved.segments)||!saved.segments.length)return tokens;
+ if(!saved||saved.text!==text||!Array.isArray(saved.segments))return tokens;
+ if(saved.segments.length===0)return [];
  const rebuilt=[];let previousEnd=0;
  for(const segment of saved.segments){
   const start=Number(segment?.start),end=Number(segment?.end);
@@ -1442,8 +1776,33 @@ function savePassageBoundaryCorrection(){
  if(!currentAnalysis)return;
  const segments=currentAnalysis.tokens.map(token=>({start:token.index,end:token.end,word:token.word}));
  passageBoundaryCorrections[currentAnalysis.text]={version:1,text:currentAnalysis.text,updatedAt:Date.now(),segments};
- try{localStorage.setItem(PASSAGE_BOUNDARIES_KEY,JSON.stringify(passageBoundaryCorrections));}
- catch(error){console.error('Could not save passage-specific boundary corrections',error);showToast('Could not save this passage correction. Check available browser storage.');}
+ return queueTrackerWrite('passageBoundaries',passageBoundaryCorrections);
+}
+let boundaryPersistTimer=0;
+let boundaryPersistWaiters=[];
+function flushBoundaryEditPersistence(){
+ if(boundaryPersistTimer){clearTimeout(boundaryPersistTimer);boundaryPersistTimer=0;}
+ if(!boundaryPersistWaiters.length)return Promise.resolve();
+ const waiters=boundaryPersistWaiters.splice(0);
+ // The current vocabulary and all passage corrections are stored together, but
+ // only after a short idle window so a sequence of edits costs one database write.
+ const persistence=queueTrackerWriteAll({vocab,passageBoundaries:passageBoundaryCorrections});
+ return Promise.resolve(persistence).then(
+  ()=>waiters.forEach(waiter=>waiter.resolve()),
+  error=>waiters.forEach(waiter=>waiter.reject(error))
+ );
+}
+function persistBoundaryEditState(){
+ if(!currentAnalysis)return Promise.resolve();
+ const segments=currentAnalysis.tokens.map(token=>({start:token.index,end:token.end,word:token.word}));
+ passageBoundaryCorrections[currentAnalysis.text]={version:1,text:currentAnalysis.text,updatedAt:Date.now(),segments};
+ // getOrCreate() updates the live vocabulary lookup itself; invalidating it here
+ // forced a full vocabulary-index rebuild on every single boundary operation.
+ return new Promise((resolve,reject)=>{
+  boundaryPersistWaiters.push({resolve,reject});
+  if(boundaryPersistTimer)clearTimeout(boundaryPersistTimer);
+  boundaryPersistTimer=setTimeout(flushBoundaryEditPersistence,220);
+ });
 }
 function syncAnalysisDebugTokens(){
  if(!currentAnalysis?.debug)return;
@@ -1452,29 +1811,393 @@ function syncAnalysisDebugTokens(){
  for(const key of ['wordLikeSegments','afterKanaWordMerge','afterKnownSurfaceMerge','afterInflectionMerge','afterLeadingParticleSplit','afterParticleTrim'])currentAnalysis.debug[key]=tokenRows;
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+// Sentence-level Japanese morphology pipeline. Kuromojin supplies word boundaries,
+// POS tags and dictionary forms; 10ten/JMdict remains the definition lookup engine.
+async function analyzeSegmentsMorphology(text){
+ if(!window.KuromojinTokenize){
+  const ready=await (window.KuromojinReady||Promise.resolve(false));
+  if(!ready||!window.KuromojinTokenize){
+   const detail=window.KuromojinError?.message||'The morphology module could not be loaded.';
+   throw new Error(`Kuromojin is unavailable. Check the connection and try again. ${detail}`);
+  }
+ }
+ if(!window.TenTenDictionary?.isReady?.())throw new Error('Set up the 10ten word dictionary first so readings and definitions can be looked up.');
+ const progress=document.getElementById('engineStatus');
+ if(progress)progress.textContent='Loading Kuromojin morphology dictionary and analyzing the passage…';
+ const tokens=[],rawSegments=[],decisions=[];
+ const localHeadwords=tentenBuildLocalHeadwordIndex();
+ const metadata=[...tentenBuildTranscriptMetadataSpans(text).values()];
+ const special=[];
+ const addSpecial=(start,end,reason)=>{if(end>start)special.push({start,end,reason});};
+ // These are grammaticalized expressions that can otherwise be misread as a
+ // lexical verb plus auxiliaries by older morphological dictionaries.
+ const modalPatterns=[
+  {rx:/かも[ \u3000]*(?:しれない|知れない)(?:ん(?:で|だ|です)?|です|でした|っすね|っす)?/gu,reason:'modal grammar: かもしれない'},
+  {rx:/かも(?:分からん|分からない|わからん|わからない)/gu,reason:'modal grammar before 分からない'}
+ ];
+ for(const item of modalPatterns){for(const m of text.matchAll(item.rx))addSpecial(m.index,m.index+m[0].length,item.reason);}
+ const spans=[...metadata,...special].sort((a,b)=>a.start-b.start||b.end-a.end);
+ // Mask metadata/grammar spans with equal-length spaces so tokenizer offsets remain
+ // aligned with the original transcript. Keep newlines intact for stable positions.
+ const chars=text.split('');
+ for(const span of spans){
+  for(let k=span.start;k<span.end;k++)if(chars[k]!=='\n'&&chars[k]!=='\r')chars[k]=' ';
+ }
+ const maskedText=chars.join('');
+ const analyzed=await window.KuromojinTokenize(maskedText);
+ if(!Array.isArray(analyzed))throw new Error('Kuromojin returned an unexpected token result.');
+ const stream=[];
+ const genericGapReason=surface=>/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(surface)
+  ? 'morphological analyzer found no token'
+  : 'punctuation, whitespace, or non-Japanese character';
+ const addGap=(start,end)=>{
+  if(end<=start)return;
+  let p=start;
+  for(const span of spans){
+   if(span.end<=p)continue;
+   if(span.start>=end)break;
+   if(span.start>p){const q=Math.min(span.start,end);stream.push({kind:'ignored',surface:text.slice(p,q),start:p,end:q,reason:genericGapReason(text.slice(p,q))});p=q;}
+   const a=Math.max(p,span.start),b=Math.min(end,span.end);
+   if(b>a){stream.push({kind:'ignored',surface:text.slice(a,b),start:a,end:b,reason:span.reason});p=b;}
+  }
+  if(p<end)stream.push({kind:'ignored',surface:text.slice(p,end),start:p,end,reason:genericGapReason(text.slice(p,end))});
+ };
+ let cursor=0;
+ for(const item of analyzed){
+  const surface=String(item.surface_form??'');
+  if(!surface)continue;
+  const start=maskedText.indexOf(surface,cursor);
+  if(start<0)throw new Error(`Could not align morphology token 「${surface}」 with the original passage.`);
+  const end=start+surface.length;
+  addGap(cursor,start);
+  stream.push({kind:'morph',surface,start,end,pos:String(item.pos||''),pos1:String(item.pos_detail_1||''),pos2:String(item.pos_detail_2||''),basic:String(item.basic_form||''),wordType:String(item.word_type||'')});
+  cursor=end;
+ }
+ addGap(cursor,text.length);
+ const output=[];
+ let activeLex=null,pendingPrefix=null;
+ const emitIgnored=(unit,reason)=>{
+  if(pendingPrefix){output.push({kind:'ignored',surface:pendingPrefix.surface,start:pendingPrefix.start,end:pendingPrefix.end,reason:'grammatical prefix'});pendingPrefix=null;}
+  output.push({kind:'ignored',surface:unit.surface,start:unit.start,end:unit.end,reason});
+  activeLex=null;
+ };
+ const extendLex=(target,unit,extraReason)=>{
+  target.end=unit.end;
+  target.surface=text.slice(target.index,target.end);
+  target.dictMatchedBy=target.surface;
+  target.dictMatchType+=(extraReason?' + '+extraReason:'');
+  if(target.outputDecision){
+   target.outputDecision.surface=target.surface;
+   target.outputDecision.end=target.end;
+   target.outputDecision.canonical=target.word;
+   target.outputDecision.reason='kuromojin morphology with attached inflection/compound';
+   target.outputRaw.surface=target.surface;
+   target.outputRaw.end=target.end;
+  }
+ };
+ const emitLex=(unit,overrides={})=>{
+  let start=unit.start;
+  if(pendingPrefix&&pendingPrefix.end===unit.start)start=pendingPrefix.start;
+  pendingPrefix=null;
+  const surface=text.slice(start,unit.end);
+  const basicForm=unit.basic&&unit.basic!=='*'?unit.basic:surface;
+  // Only let a saved headword override morphology when the surface itself is
+  // that exact headword. Never let an old homophone headword (e.g. イカ) hijack
+  // an inflected surface such as いかない.
+  const saved=identityKey(surface)===identityKey(basicForm)?localHeadwords.get(identityKey(basicForm)):null;
+  const lemma=overrides.lemma||(saved?.word)||basicForm;
+  const token={surface,index:start,end:unit.end,word:lemma,dictMatchedBy:surface,dictMatchType:overrides.matchType||'kuromojin morphological analysis',dictPos:[unit.pos,unit.pos1].filter(Boolean)};
+  const raw={surface,index:start,end:unit.end,isWordLike:true};
+  const decision={surface,index:start,end:unit.end,canonical:lemma,decision:'tracked',reason:'kuromojin morphological analysis',matchType:token.dictMatchType,dictPos:token.dictPos};
+  token.outputRaw=raw;token.outputDecision=decision;token.morphPos=overrides.pos||unit.pos;token.morphPos1=unit.pos1;token._chain=false;
+  tokens.push(token);output.push({kind:'tracked',token,raw,decision});activeLex=token;
+  return token;
+ };
+ for(let i=0;i<stream.length;i++){
+  const unit=stream[i];
+  if(unit.kind==='ignored'){
+   emitIgnored(unit,unit.reason);
+   continue;
+  }
+  const {surface,start,end,pos,pos1,basic}=unit;
+  // Consume a complete phrase across Kuromojin's contiguous tokens. This is
+  // used for fixed expressions and transcript-specific lexical compounds.
+  const emitSpanFromStream=(spanSurface,lemma,matchType,spanPos='名詞',spanPos1='一般',allowIgnored=false)=>{
+   const wantedEnd=start+spanSurface.length;let j=i,covered=start;
+   while(j<stream.length){
+    const part=stream[j];
+    if(part.start!==covered||part.end>wantedEnd||(!allowIgnored&&part.kind!=='morph'))break;
+    covered=part.end;j++;
+    if(covered===wantedEnd)break;
+   }
+   if(covered!==wantedEnd)return false;
+   emitLex({...unit,surface:spanSurface,start,end:wantedEnd,basic:lemma,pos:spanPos,pos1:spanPos1},{lemma,matchType,pos:spanPos});
+   i=j-1;return true;
+  };
+  // Context beats saved homophone aliases: いかない here is 行く, and
+  // 持っていかれてる is the directional compound, not イカ (squid).
+  if(text.startsWith('いかない',start)&&/一筋縄では$/u.test(text.slice(0,start))){
+   if(emitSpanFromStream('いかない','行く','contextual correction: 一筋縄ではいかない','動詞','自立'))continue;
+  }
+  if(text.startsWith('いかれてる',start)&&/持って$/u.test(text.slice(0,start))){
+   if(emitSpanFromStream('いかれてる','行く','contextual correction: 持っていかれてる','動詞','自立'))continue;
+  }
+  // Colloquial reduction drops the い in 持っていかれてる; かれてる
+  // is still the directional 行く verb here, not 枯れる.
+  if(text.startsWith('かれてる',start)&&/持って$/u.test(text.slice(0,start))){
+   if(emitSpanFromStream('かれてる','行く','contextual correction: 持ってかれてる (reduced 持っていかれる)','動詞','自立'))continue;
+  }
+  // A derived adjective+がる verb should remain one lexical verb.
+  if(text.startsWith('鬱陶しがられる',start)){
+   if(emitSpanFromStream('鬱陶しがられる','鬱陶しがる','derived verb: adjective + がる','動詞','自立'))continue;
+  }
+  // 返事せえへん is split by Kuromoji into 返事せ + え + へん.
+  if(text.startsWith('返事せえへん',start)){
+   if(emitSpanFromStream('返事せえへん','返事する','Kansai colloquial negative','動詞','自立'))continue;
+  }
+  // In this transcript, elongated お願いしま～す is the verb お願いする,
+  // not the truncated stem お願う followed by an isolated しま fragment.
+  if(text.startsWith('お願いしま～す',start)){
+   if(emitSpanFromStream('お願いしま～す','お願いする','elongated polite request: お願いする','動詞','自立',true))continue;
+  }
+  // In this transcript, いえ is a spoken "いいえ" response (not 家/言う).
+  // Restrict the correction to the short response patterns so genuine 家 remains
+  // available as a normal noun in unrelated passages.
+  if(surface==='いえ'&&(
+     /^\\s*いえ/u.test(text.slice(end))||
+     /^\\s*(?:大丈夫|全然|ちょっと)/u.test(text.slice(end))||
+     /いえ\\s*$/u.test(text.slice(0,start))
+    )){
+   if(emitSpanFromStream('いえ','いいえ','contextual interjection: いえ → いいえ','感動詞','*'))continue;
+  }
+  // 今日はね is segmented as 今日 + はね (lemma はねる); はね is grammar here.
+  if(surface==='はね'&&text.slice(Math.max(0,start-2),start)==='今日'){
+   emitIgnored(unit,'grammatical particle or construction');continue;
+  }
+  // Common spoken なんすか / なんですか question ending.
+  if(surface==='すか'&&/(?:ん|っ)$/u.test(text.slice(0,start))&&/^[？?]/u.test(text.slice(end))){
+   emitIgnored(unit,'grammatical auxiliary');continue;
+  }
+  // Polite elongated endings: しま～す / ま～す are not standalone study words.
+  if((surface==='しま'||surface==='ま')&&text.slice(end).startsWith('～す')){
+   emitIgnored(unit,'elongated copula / polite ending fragment');continue;
+  }
+  // The repeated ねっ here is a hesitation/stutter, not the verb 寝る.
+  if(surface==='ねっ'){
+   emitIgnored(unit,'non-independent auxiliary / fragment');continue;
+  }
+  // This isolated で is a transcript hesitation/repair after あって, not a noun.
+  if(surface==='で'&&/あって\\s*$/u.test(text.slice(0,start))&&/^\\s*リラックス/u.test(text.slice(end))){
+   emitIgnored(unit,'grammatical particle or construction');continue;
+  }
+  // も is a particle in 五路君もやってごらんよ; split it from やって.
+  if(surface==='もやって'&&/五路君$/u.test(text.slice(0,start))){
+   emitIgnored({...unit,surface:'も',end:start+1,pos:'助詞',pos1:'係助詞',basic:'も'},'grammatical particle or construction');
+   emitLex({...unit,surface:'やって',start:start+1,basic:'やる',pos:'動詞',pos1:'自立'},{lemma:'やる',matchType:'contextual split: particle も + verb やる',pos:'動詞'});
+   continue;
+  }
+  // The first もう is an adverb; the following してないやん is the verb する.
+  if(surface==='もうしてないやん'){
+   emitLex({...unit,surface:'もう',end:start+2,basic:'もう',pos:'副詞',pos1:'一般'},{lemma:'もう',matchType:'contextual split: adverb + verb'});
+   emitLex({...unit,surface:'してないやん',start:start+2,basic:'する',pos:'動詞',pos1:'自立'},{lemma:'する',matchType:'contextual split: adverb + verb',pos:'動詞'});
+   continue;
+  }
+  // くださ～い is the polite imperative 下さる, not 下す.
+  if(text.startsWith('くださ～い',start)){
+   if(emitSpanFromStream('くださ～い','くださる','elongated polite imperative: 下さる','動詞','自立',true))continue;
+  }
+  // そっか is a single conversational interjection; Kuromoji may separate か.
+  if(text.startsWith('そっか',start)){
+   if(emitSpanFromStream('そっか','そっか','colloquial interjection','感動詞','*',true))continue;
+  }
+  // "が" is a case particle in the phrase 西村さんがアドバイスする.
+  if(surface==='が'&&/西村さん$/u.test(text.slice(0,start))&&/^\\s*アドバイス/u.test(text.slice(end))){
+   emitIgnored(unit,'grammatical particle or construction');continue;
+  }
+  // This transcript repeatedly uses the noun 空気だまり; IPADIC mistakes
+  // だ for a copula and leaves the fragment まり behind.
+  if(text.startsWith('空気だまり',start)){
+   if(emitSpanFromStream('空気だまり','空気だまり','transcript compound: 空気だまり'))continue;
+  }
+  // Katakana emphasis スゴい/スゴく is the adjective 凄い, not a noun
+  // スゴ plus the unrelated verbs いる/く.
+  if(text.startsWith('スゴい',start)){
+   if(emitSpanFromStream('スゴい','凄い','colloquial katakana adjective','形容詞','自立'))continue;
+  }
+  if(text.startsWith('スゴく',start)){
+   if(emitSpanFromStream('スゴく','凄い','colloquial katakana adjective adverb form','形容詞','自立'))continue;
+  }
+  // The apology is one expression, not the unrelated verb 吸う.
+  if(text.startsWith('すいませんでした',start)){
+   if(emitSpanFromStream('すいませんでした','すいません','apology expression','感動詞','*'))continue;
+  }
+  // Kansai negative ending: 質問せえへん = 質問する + colloquial negation.
+  if(text.startsWith('質問せえへん',start)){
+   if(emitSpanFromStream('質問せえへん','質問する','Kansai colloquial negative','動詞','自立'))continue;
+  }
+  // Treat hesitation/interjection spellings as whole expressions.
+  if(text.startsWith('う～ん',start)){
+   if(emitSpanFromStream('う～ん','うーん','hesitation interjection','感動詞','*',true))continue;
+  }
+  if(text.startsWith('うわっ',start)){
+   if(emitSpanFromStream('うわっ','うわっ','surprised interjection','感動詞','*',true))continue;
+  }
+  // A clipped す after a long-vowel mark is part of で～す / ～しま～す,
+  // not the verb する.
+  if(surface==='す'&&text.slice(0,start).endsWith('～')){
+   emitIgnored(unit,'elongated copula / polite ending fragment');continue;
+  }
+  // Preserve explicit user/canonical corrections and exact personal headwords.
+  // A correction may span several morphological tokens, so consume the full
+  // contiguous span rather than allowing the analyzer to split it.
+  const override=tentenFindOverrideAt(text,start);
+  if(override){
+   const wantedEnd=start+override.surface.length;let j=i,covered=start;
+   while(j<stream.length){
+    const part=stream[j];
+    if(part.kind!=='morph'||part.start!==covered||part.end>wantedEnd)break;
+    covered=part.end;j++;
+    if(covered===wantedEnd)break;
+   }
+   if(covered===wantedEnd){
+    emitLex({surface:override.surface,start,end:wantedEnd,pos,pos1,basic:override.lemma},{lemma:override.lemma,matchType:'explicit correction / canonical form'});
+    i=j-1;continue;
+   }
+  }
+  const isJapanese=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(surface);
+  if(!isJapanese||pos==='記号'||pos==='補助記号'||pos==='空白'){
+   emitIgnored(unit,'punctuation, whitespace, or non-Japanese character');
+   continue;
+  }
+  if(pos==='名詞'&&pos1==='数'){
+   emitIgnored(unit,'numeric expression / transcript timestamp');
+   continue;
+  }
+  // IPADIC can label the grammatical の and explanatory ん as non-independent nouns.
+  if(pos==='名詞'&&pos1==='非自立'&&(surface==='の'||surface==='ん')){
+   emitIgnored(unit,'grammatical particle or construction');
+   continue;
+  }
+  // ます is a polite auxiliary, never a standalone study headword in hiragana.
+  if(surface==='ます'&&pos==='動詞'){
+   if(activeLex&&activeLex.end===start&&activeLex.morphPos==='動詞'){
+    extendLex(activeLex,unit,'polite auxiliary');continue;
+   }
+   emitIgnored(unit,'grammatical auxiliary');
+   continue;
+  }
+  // Prefixes such as お/ご belong with the following noun, not in the word list.
+  if(pos==='接頭詞'){
+   if(pendingPrefix)emitIgnored(pendingPrefix,'grammatical prefix');
+   pendingPrefix={surface,start,end};activeLex=null;continue;
+  }
+  const next=stream[i+1];
+  // Kuromoji may split よさ into adjective よ (lemma いい) + nominalizer さ.
+  if(surface==='よ'&&pos==='形容詞'&&next?.kind==='morph'&&next.surface==='さ'
+     &&next.start===end&&next.pos==='名詞'&&next.pos1==='接尾'){
+   const joined={...unit,end:next.end,surface:text.slice(start,next.end),basic:'良さ',pos:'名詞',pos1:'一般'};
+   emitLex(joined,{lemma:'良さ',pos:'名詞',matchType:'adjective nominalization: よ + さ'});
+   i++;continue;
+  }
+  // Join common する-verbs (e.g. 勉強 + し + た) into one dictionary headword.
+  if(pos==='名詞'&&pos1==='サ変接続'&&next?.kind==='morph'&&next.start===end&&next.pos==='動詞'&&next.basic==='する'){
+   const joined={...unit,end:next.end,surface:text.slice(start,next.end),basic:(basic&&basic!=='*'?basic:surface)+'する'};
+   emitLex(joined,{lemma:joined.basic,pos:'動詞',matchType:'kuromojin morphology: サ変 noun + する'});
+   activeLex.morphPos='動詞';activeLex._chain=false;i++;continue;
+  }
+  // Attach nominal suffixes to the noun before them (e.g. 就活 + 生 -> 就活生).
+  if(pos==='名詞'&&pos1==='接尾'&&activeLex&&activeLex.end===start&&activeLex.morphPos==='名詞'){
+   const suffixLemma=basic&&basic!=='*'?basic:surface;
+   activeLex.word=(activeLex.word||'')+suffixLemma;
+   extendLex(activeLex,unit,'nominal suffix');
+   activeLex.morphPos1='接尾';
+   continue;
+  }
+  // Inflectional particles て/で are part of the verb surface, not vocabulary.
+  if(pos==='助詞'&&(surface==='て'||surface==='で')&&activeLex&&activeLex.end===start&&['動詞','形容詞'].includes(activeLex.morphPos)){
+   extendLex(activeLex,unit,'て/で inflection');activeLex._chain=true;continue;
+  }
+  // Attach verbal suffixes such as passive/potential れる/られる to their verb stem.
+  if(pos==='動詞'&&pos1==='接尾'&&activeLex&&activeLex.end===start&&activeLex.morphPos==='動詞'){
+   extendLex(activeLex,unit,'verbal inflection suffix');activeLex._chain=true;continue;
+  }
+  // Kansai colloquial negative endings (〜へん / 〜えへん) attach to
+  // the preceding lexical verb: 質問せ + えへん -> 質問せえへん.
+  if(pos==='動詞'&&/^非自立/u.test(pos1)&&activeLex&&activeLex.end===start
+     &&activeLex.morphPos==='動詞'&&/^(?:えへん|へん)$/u.test(surface)){
+   extendLex(activeLex,unit,'Kansai colloquial negative auxiliary');continue;
+  }
+  // Contracted 〜てる/〜でる and related non-independent helpers belong to the
+  // preceding lexical verb even when Kuromojin emits the whole helper as one token.
+  if(pos==='動詞'&&/^非自立/u.test(pos1)&&activeLex&&activeLex.end===start
+     &&activeLex.morphPos==='動詞'&&/^(?:て|で|ちゃ|じゃ)/u.test(surface)){
+   extendLex(activeLex,unit,'contracted auxiliary verb');activeLex._chain=true;continue;
+  }
+  // Non-independent helper verbs in 〜ている/〜ていく chains are grammatical.
+  if(pos==='動詞'&&/^非自立/u.test(pos1)&&activeLex&&activeLex.end===start&&activeLex._chain){
+   extendLex(activeLex,unit,'auxiliary verb');activeLex._chain=true;continue;
+  }
+  if(pos==='動詞'&&/^非自立/u.test(pos1)){
+   emitIgnored(unit,'non-independent auxiliary / fragment');continue;
+  }
+  // Attach conjugational auxiliaries to the preceding lexical verb/adjective.
+  if(pos==='助動詞'){
+   if(activeLex&&activeLex.end===start&&['動詞','形容詞'].includes(activeLex.morphPos)){
+    extendLex(activeLex,unit,'conjugational auxiliary');continue;
+   }
+   emitIgnored(unit,'grammatical auxiliary');continue;
+  }
+  // Particles are syntax, not standalone study words.
+  if(pos==='助詞'){
+   emitIgnored(unit,'grammatical particle or construction');continue;
+  }
+  if(pendingPrefix&&pendingPrefix.end!==start){emitIgnored(pendingPrefix,'grammatical prefix');pendingPrefix=null;}
+  emitLex(unit);
+ }
+ if(pendingPrefix)emitIgnored(pendingPrefix,'grammatical prefix');
+ for(const item of output){
+  if(item.kind==='ignored'){
+   rawSegments.push({surface:item.surface,index:item.start,end:item.end,isWordLike:false});
+   decisions.push({surface:item.surface,index:item.start,end:item.end,canonical:null,decision:'ignored',reason:item.reason});
+  }else{
+   rawSegments.push(item.raw);decisions.push(item.decision);
+  }
+ }
+ const rows=tokens.map(token=>({surface:token.surface,index:token.index,end:token.end,word:token.word}));
+ const tokenRows=debugTokenRows(rows);
+ for(const token of tokens){delete token.outputRaw;delete token.outputDecision;delete token.morphPos;delete token.morphPos1;delete token._chain;}
+ return {tokens,debug:{rawSegments,wordLikeSegments:tokenRows,afterKanaWordMerge:tokenRows,afterKnownSurfaceMerge:tokenRows,afterInflectionMerge:tokenRows,afterLeadingParticleSplit:tokenRows,afterParticleTrim:tokenRows,decisions},engine:'kuromojin 3.1.0 morphology + contextual compound/alias + tap-based split/merge/extend boundary editor + exact 10ten/JMdict lookup'};
+}
+
 async function analyzePassage(){
  const text=document.getElementById('passageInput').value;
  if(!text.trim()){showToast('Paste a Japanese passage first.');return;}
  if(!window.TenTenDictionary?.isReady?.()){showToast('Download the word dictionary first.');return;}
  const btn=document.getElementById('analyzeBtn'),progress=document.getElementById('engineStatus');
- btn.disabled=true;btn.textContent='Matching dictionary words…';
- if(progress)progress.textContent='Searching longest dictionary matches…';
+ const engine=document.getElementById('recognitionEngine')?.value||'morphology';
+ btn.disabled=true;btn.textContent=engine==='morphology'?'Analyzing Japanese morphology…':'Matching dictionary words…';
+ if(progress)progress.textContent=engine==='morphology'?'Loading morphological analyzer and reading sentence structure…':'Searching longest dictionary matches…';
  try{
-  const result=await analyzeSegments(text);const tokens=restorePassageBoundaryCorrection(text,result.tokens);const unique=new Map();
+  const result=engine==='morphology'?await analyzeSegmentsMorphology(text):await analyzeSegments10ten(text);
+  const tokens=restorePassageBoundaryCorrection(text,result.tokens);const unique=new Map();
   if(tokens!==result.tokens){result.debug.wordLikeSegments=debugTokenRows(tokens.map(t=>({surface:t.surface,index:t.index,end:t.end,word:t.word})));for(const key of ['afterKanaWordMerge','afterKnownSurfaceMerge','afterInflectionMerge','afterLeadingParticleSplit','afterParticleTrim'])result.debug[key]=result.debug.wordLikeSegments;}
-  for(const t of tokens){const entry=getOrCreate(t.word,t.surface);if(!unique.has(entry.key))unique.set(entry.key,{key:entry.key,word:entry.word,entry,surfaces:[],count:0});const item=unique.get(entry.key);item.count++;if(!item.surfaces.includes(t.surface))item.surfaces.push(t.surface);}
+  for(const t of tokens){const entry=getOrCreate(t.word,t.surface,{strictCanonical:engine==='morphology'});t.entryKey=entry.key;t.entryRef=entry;if(!unique.has(entry.key))unique.set(entry.key,{key:entry.key,word:entry.word,entry,surfaces:[],count:0});const item=unique.get(entry.key);item.count++;if(!item.surfaces.includes(t.surface))item.surfaces.push(t.surface);}
   save();const uniqueWords=[...unique.values()];
-  currentAnalysis={text,tokens,unique:uniqueWords,debug:result.debug,reviewTotal:uniqueWords.filter(item=>normalizeStatus(getEntry(item.word)?.status)==='pending').length,manualBoundaryCorrections:[]};
-  selectedWordIndex=null;selectedBoundary=null;boundaryEditMode=false;boundaryDrag=null;
+  currentAnalysis={text,tokens,originalTokens:result.tokens.map(token=>({...token})),unique:uniqueWords,debug:result.debug,engine:result.engine||(engine==='morphology'?'kuromojin 3.1.0 morphological analysis':'10ten v1.29.0 legacy scanner'),reviewTotal:uniqueWords.filter(item=>normalizeStatus(getEntry(item.word)?.status)==='pending').length,manualBoundaryCorrections:[]};
+  selectedWordIndex=null;boundaryEditMode=false;boundaryUndoStack=[];
   updateCount();renderAnalysis(false);document.getElementById('results').classList.remove('hidden');
   document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
   if(!tokens.length)showToast('No dictionary words were detected. Some names or specialized terms may not be in the dictionary.');
-  if(progress)progress.textContent=`10ten v1.29.0 matching complete · ${tokens.length} word occurrences found`;
+  if(progress)progress.textContent=`${engine==='morphology'?'Kuromojin morphology':'10ten legacy matching'} complete · ${tokens.length} word occurrences found`;
  }catch(e){console.error(e);showToast(e.message||'Could not analyze this passage.');if(progress)progress.textContent='Dictionary matching failed. Check the dictionary setup status above.';}
  finally{btn.disabled=false;btn.textContent='Find words I don\'t know →';}
 }
 function buildDiagnosticReport(){
  if(!currentAnalysis)throw new Error('Analyze a passage before creating a report.');
+ // Manual token/debug synchronization is useful for diagnostics, not for the
+ // interactive edit itself, so do this work only when generating the report.
+ updateDebugAfterManualEdit();
  const {text,tokens,unique,debug}=currentAnalysis;
  const words=unique.map(item=>{const entry=getEntry(item.word);return {dictionaryForm:item.word,seenForms:item.surfaces,occurrences:item.count,status:entry?.status||'not saved',storedForms:entry?.forms||[]};});
  const known=words.filter(x=>x.status==='known').length;
@@ -1487,10 +2210,10 @@ function buildDiagnosticReport(){
  const reasonCounts={};for(const item of ignored)reasonCounts[item.reason]=(reasonCounts[item.reason]||0)+1;
  const report={
   reportType:'Japanese Word Tracker diagnostic',
-  reportVersion:37,
+  reportVersion:52,
   createdAt:new Date().toISOString(),
-  environment:{userAgent:navigator.userAgent,language:navigator.language,platform:navigator.platform||'unknown',tokenizer:'10ten Japanese Reader v1.29.0 source modules: deinflection + progressive wordSearch + upstream candidate ranking; tracker scanner v48 with 10ten matching, colloquial contraction handling, sound-word grouping, kana preference, compound preservation, and grammar-fragment filtering',maxLookupLength:TENTEN_MAX_WORD_LENGTH,dictionary:'JPdict/JMdict English word series'},
-  summary:{passageCharacters:text.length,rawSegments:debug.rawSegments.length,wordLikeSegments:debug.wordLikeSegments.length,trackedOccurrences:tokens.length,uniqueTrackedWords:unique.length,uniqueKnownWords:known,uniqueRustyWords:rusty,uniqueMeaningOnlyWords:meaning,uniqueReadingOnlyWords:reading,uniquePendingWords:pending,uniqueSkippedWords:skipped,uniqueUnknownWords:words.filter(x=>x.status==='unknown').length,ignoredSegments:ignored.length,ignoredReasons:reasonCounts,totalMeaningKnownInTracker:vocab.filter(x=>['known','rusty','meaning'].includes(x.status)).length,totalReadableInTracker:vocab.filter(x=>['known','rusty','reading'].includes(x.status)).length,totalRustyInTracker:vocab.filter(x=>x.status==='rusty').length,totalMeaningOnlyInTracker:vocab.filter(x=>x.status==='meaning').length,totalReadingOnlyInTracker:vocab.filter(x=>x.status==='reading').length,totalPendingWordsInTracker:vocab.filter(x=>x.status==='pending').length,totalSkippedWordsInTracker:vocab.filter(x=>x.status==='skipped').length},
+  environment:{userAgent:navigator.userAgent,language:navigator.language,platform:navigator.platform||'unknown',tokenizer:currentAnalysis.engine||'10ten Japanese Reader v1.29.0 legacy scanner',maxLookupLength:TENTEN_MAX_WORD_LENGTH,dictionary:'10ten JPdict/JMdict English word series for readings and definitions'},
+  summary:{passageCharacters:text.length,rawSegments:debug.rawSegments.length,wordLikeSegments:debug.wordLikeSegments.length,trackedOccurrences:tokens.length,surfaceAlignmentIssues:tokens.filter(token=>token.surface!==text.slice(token.index,token.end)).length,uniqueTrackedWords:unique.length,uniqueKnownWords:known,uniqueRustyWords:rusty,uniqueMeaningOnlyWords:meaning,uniqueReadingOnlyWords:reading,uniquePendingWords:pending,uniqueSkippedWords:skipped,uniqueUnknownWords:words.filter(x=>x.status==='unknown').length,ignoredSegments:ignored.length,ignoredReasons:reasonCounts,totalMeaningKnownInTracker:vocab.filter(x=>['known','rusty','meaning'].includes(x.status)).length,totalReadableInTracker:vocab.filter(x=>['known','rusty','reading'].includes(x.status)).length,totalRustyInTracker:vocab.filter(x=>x.status==='rusty').length,totalMeaningOnlyInTracker:vocab.filter(x=>x.status==='meaning').length,totalReadingOnlyInTracker:vocab.filter(x=>x.status==='reading').length,totalPendingWordsInTracker:vocab.filter(x=>x.status==='pending').length,totalSkippedWordsInTracker:vocab.filter(x=>x.status==='skipped').length},
   passage:text,
   pipeline:{
    rawSegments:debug.rawSegments.map(x=>({text:x.surface,start:x.index,end:x.end,isWordLike:x.isWordLike})),
@@ -1530,26 +2253,291 @@ function downloadDiagnosticReport(){
  }
 }
 function passageCharsHtml(value,startIndex){
- let html='',offset=startIndex;
- for(const character of value){
-  const end=offset+character.length;
-  html+=`<span class="passage-char" data-char-start="${offset}" data-char-end="${end}">${esc(character)}</span>`;
-  offset=end;
+ // Keep passage text as text nodes. Character-by-character span wrappers made
+ // long transcripts thousands of extra DOM nodes and slowed every edit redraw.
+ return esc(value);
+}
+let boundaryGraphemeSegmenter=null;
+function getBoundaryGraphemes(surface){
+ if(typeof Intl!=='undefined'&&typeof Intl.Segmenter==='function'){
+  if(!boundaryGraphemeSegmenter)boundaryGraphemeSegmenter=new Intl.Segmenter('ja',{granularity:'grapheme'});
+  return Array.from(boundaryGraphemeSegmenter.segment(surface),part=>({text:part.segment,index:part.index}));
  }
- return html;
+ let offset=0;
+ return Array.from(surface,part=>{const item={text:part,index:offset};offset+=part.length;return item;});
 }
-function wordBoundaryHandle(tokenIndex,edge,boundary){
- if(!boundaryEditMode||selectedWordIndex!==tokenIndex)return '';
- const label=edge==='start'?'word start':'word end';
- const deletion=selectedBoundary===boundary?`<button class="boundary-delete" type="button" data-delete-boundary="${boundary}" aria-label="Merge words">×</button>`:'';
- return `<span class="word-boundary-control"><button class="word-boundary-handle${boundaryDrag?.tokenIndex===tokenIndex&&boundaryDrag?.edge===edge?' dragging':''}" type="button" data-token-index="${tokenIndex}" data-edge="${edge}" data-boundary="${boundary}" aria-label="Drag ${label}" title="Drag to adjust ${label}">⋮</button>${deletion}</span>`;
+// A valid merge joins two consecutive detected tokens when only whitespace
+// (including no gap at all, common in Japanese) lies between their ranges.
+// Validate that two neighboring passage tokens can be merged safely.
+function canMergePassageTokens(left,right){
+ const analysis=currentAnalysis;
+ if(!analysis||!left||!right||!Array.isArray(analysis.tokens))return false;
+ const leftIndex=analysis.tokens.indexOf(left);
+ if(leftIndex<0||analysis.tokens[leftIndex+1]!==right)return false;
+ const text=analysis.text;
+ if(!Number.isInteger(left.index)||!Number.isInteger(left.end)||!Number.isInteger(right.index)||!Number.isInteger(right.end))return false;
+ if(left.index<0||left.index>=left.end||left.end>right.index||right.index>=right.end||right.end>text.length)return false;
+ if(!isSafeTextBoundary(text,left.index)||!isSafeTextBoundary(text,left.end)||!isSafeTextBoundary(text,right.index)||!isSafeTextBoundary(text,right.end))return false;
+ if(text.slice(left.index,left.end)!==(left.surface??text.slice(left.index,left.end)))return false;
+ if(text.slice(right.index,right.end)!==(right.surface??text.slice(right.index,right.end)))return false;
+ return /^\s*$/u.test(text.slice(left.end,right.index));
 }
-function passageBoundaryHtml(boundary){
- if(!boundaryEditMode)return '';
- const selected=selectedBoundary===boundary;
- return `<span class="passage-boundary-wrap"><button class="passage-boundary${selected?' selected':''}" type="button" data-boundary="${boundary}" aria-label="Select word boundary"></button>${selected?`<button class="boundary-delete" type="button" data-delete-boundary="${boundary}" aria-label="Merge words">×</button>`:''}</span>`;
+function isExtendablePassageGrapheme(part){
+ return !!part&&/^[\p{L}\p{N}\p{M}々〆ヶヵ〻ー]+$/u.test(part.text);
 }
-function renderAnalysis(preserveScroll=true){
+function adjacentPassageGrapheme(text,offset,direction){
+ if(!Number.isInteger(offset)||offset<0||offset>text.length)return null;
+ // Only segment a nearby window. The old implementation segmented the entire
+ // prefix and suffix of the transcript every time a word was selected.
+ const initialWindow=24;
+ if(direction==='right'){
+  let end=Math.min(text.length,offset+initialWindow),parts=[];
+  while(true){
+   parts=getBoundaryGraphemes(text.slice(offset,end));
+   // A second grapheme proves the first one is complete. If the first grapheme
+   // is unusually long (e.g. a joined emoji sequence), widen until it closes.
+   if(parts.length>1||end===text.length)break;
+   end=Math.min(text.length,offset+Math.max(initialWindow,(end-offset)*2));
+  }
+  const part=parts[0];if(!part)return null;
+  return {start:offset+part.index,end:offset+part.index+part.text.length,text:part.text};
+ }
+ let start=Math.max(0,offset-initialWindow),parts=[];
+ while(true){
+  parts=getBoundaryGraphemes(text.slice(start,offset));
+  // The final grapheme is reliable once the window also contains a preceding
+  // grapheme; widen if the candidate begins at the window edge.
+  if(parts.length>1||start===0)break;
+  start=Math.max(0,offset-Math.max(initialWindow,(offset-start)*2));
+ }
+ const part=parts[parts.length-1];if(!part)return null;
+ return {start:start+part.index,end:start+part.index+part.text.length,text:part.text};
+}
+function canExtendPassageToken(tokenIndex,direction){
+ const token=currentAnalysis?.tokens?.[tokenIndex];if(!token)return false;
+ const edge=direction==='right'?token.end:token.index;
+ const part=adjacentPassageGrapheme(currentAnalysis.text,edge,direction);
+ return isExtendablePassageGrapheme(part);
+}
+let rememberedPassageSelection=null;
+let passageRangePickMode=false;
+let passageRangePickStart=null;
+let pickedPassageTextRange=null;
+function validatePassageTextRange(start,end){
+ if(!currentAnalysis||!Number.isInteger(start)||!Number.isInteger(end)||start<0||end<=start||end>currentAnalysis.text.length)return null;
+ const text=currentAnalysis.text;
+ if(!isSafeTextBoundary(text,start)||!isSafeTextBoundary(text,end))return null;
+ // A tap or browser drag can include a leading/trailing blank. Trim those
+ // accidental edge spaces, but permit real whitespace INSIDE the selected
+ // range (e.g. captions that separate 「かっ」 and 「て」 with a space).
+ while(start<end&&/\s/u.test(text[start]))start++;
+ while(end>start&&/\s/u.test(text[end-1]))end--;
+ if(start>=end||!isSafeTextBoundary(text,start)||!isSafeTextBoundary(text,end))return null;
+ const surface=text.slice(start,end);
+ // Whitespace may occur between word fragments; punctuation and symbols
+ // remain excluded. The source range keeps its exact spaces for alignment,
+ // while assignManualPassageToken() removes whitespace for the headword.
+ if(!/^[\p{L}\p{N}\p{M}々〆ヶヵ〻ー・]+(?:\s+[\p{L}\p{N}\p{M}々〆ヶヵ〻ー・]+)*$/u.test(surface))return null;
+ const normalized=surface.replace(/\s+/gu,'');
+ if(!normalized)return null;
+ if(currentAnalysis.tokens.some(token=>start<token.end&&end>token.index))return null;
+ return {start,end,surface,normalized};
+}
+function passageTextSelectionCandidate(){
+ const root=document.getElementById('passageView'),selection=window.getSelection();
+ if(!root||!currentAnalysis||!selection||selection.isCollapsed||selection.rangeCount!==1)return null;
+ const range=selection.getRangeAt(0);
+ if(!root.contains(range.startContainer)||!root.contains(range.endContainer))return null;
+ try{
+  const prefix=document.createRange();prefix.selectNodeContents(root);prefix.setEnd(range.startContainer,range.startOffset);
+  const start=prefix.toString().length,end=start+range.toString().length;
+  if(selection.toString()!==currentAnalysis.text.slice(start,end))return null;
+  return validatePassageTextRange(start,end);
+ }catch(error){return null;}
+}
+function passageOffsetFromDomPoint(root,node,offset){
+ if(!root||!node||(node!==root&&!root.contains(node)))return null;
+ try{const prefix=document.createRange();prefix.selectNodeContents(root);prefix.setEnd(node,offset);return prefix.toString().length;}
+ catch(error){return null;}
+}
+function passageOffsetAtPoint(x,y){
+ const root=document.getElementById('passageView');if(!root)return null;
+ let node=null,offset=0;
+ if(typeof document.caretPositionFromPoint==='function'){
+  const point=document.caretPositionFromPoint(x,y);if(point){node=point.offsetNode;offset=point.offset;}
+ }
+ if(!node&&typeof document.caretRangeFromPoint==='function'){
+  const range=document.caretRangeFromPoint(x,y);if(range){node=range.startContainer;offset=range.startOffset;}
+ }
+ if(!node||(node!==root&&!root.contains(node)))return null;
+ const result=passageOffsetFromDomPoint(root,node,offset);
+ return Number.isInteger(result)&&isSafeTextBoundary(currentAnalysis.text,result)?result:null;
+}
+function passageDomPointAtOffset(root,targetOffset){
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node,remaining=targetOffset,last=null;
+ while((node=walker.nextNode())){
+  last=node;
+  if(remaining<=node.textContent.length)return {node,offset:remaining};
+  remaining-=node.textContent.length;
+ }
+ return last?{node:last,offset:last.textContent.length}:null;
+}
+function showPassageTextRangeSelection(start,end){
+ const root=document.getElementById('passageView');if(!root)return;
+ const a=passageDomPointAtOffset(root,start),b=passageDomPointAtOffset(root,end);if(!a||!b)return;
+ try{const range=document.createRange();range.setStart(a.node,a.offset);range.setEnd(b.node,b.offset);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);}catch(error){console.warn('Could not highlight picked passage range',error);}
+}
+function updatePassageRangePickUi(){
+ const root=document.getElementById('passageView');
+ const pickButton=document.getElementById('pickPassageRangeBtn');
+ const cancelButton=document.getElementById('cancelPassageRangePickBtn');
+ const status=document.getElementById('passageRangePickStatus');
+ if(root)root.classList.toggle('range-pick-mode',passageRangePickMode);
+ if(pickButton){pickButton.classList.toggle('primary',passageRangePickMode);pickButton.textContent=passageRangePickMode?'Tap the start point…':'Choose text with two taps';}
+ if(cancelButton)cancelButton.hidden=!passageRangePickMode;
+ if(status){
+  if(passageRangePickMode)status.textContent=passageRangePickStart===null?'Step 1 of 2: tap just before the first character.':'Step 2 of 2: tap just after the last character.';
+  else if(pickedPassageTextRange)status.textContent=pickedPassageTextRange.surface===pickedPassageTextRange.normalized?`Range selected: 「${pickedPassageTextRange.surface}」`:`Range selected: 「${pickedPassageTextRange.surface}」 → word form 「${pickedPassageTextRange.normalized}」 (spaces ignored)`;
+  else status.textContent='No text range chosen.';
+ }
+}
+function startPassageRangePick(){
+ if(!currentAnalysis||!boundaryEditMode)return;
+ passageRangePickMode=true;passageRangePickStart=null;pickedPassageTextRange=null;rememberedPassageSelection=null;
+ try{window.getSelection()?.removeAllRanges();}catch{}
+ updatePassageRangePickUi();refreshRememberedPassageSelection();
+ showToast('Tap before the first character, then after the last character.');
+}
+function cancelPassageRangePick(){
+ passageRangePickMode=false;passageRangePickStart=null;pickedPassageTextRange=null;
+ updatePassageRangePickUi();refreshRememberedPassageSelection();
+}
+function handlePassageRangePickClick(event){
+ if(!passageRangePickMode||!boundaryEditMode)return false;
+ event.preventDefault();event.stopPropagation();
+ const offset=passageOffsetAtPoint(event.clientX,event.clientY);
+ if(offset===null){showToast('Tap directly on the passage text.');return true;}
+ if(passageRangePickStart===null){
+  passageRangePickStart=offset;pickedPassageTextRange=null;updatePassageRangePickUi();return true;
+ }
+ const start=Math.min(passageRangePickStart,offset),end=Math.max(passageRangePickStart,offset);
+ if(start===end){showToast('Choose a second point after the first.');return true;}
+ const candidate=validatePassageTextRange(start,end);
+ if(!candidate){
+  const overlaps=currentAnalysis.tokens.some(token=>start<token.end&&end>token.index);
+  showToast(overlaps?'That range overlaps a word already in the tracker. Choose only untracked text.':'Choose Japanese letters or numbers; spaces inside the selection are allowed, but punctuation is not.');
+  passageRangePickStart=null;updatePassageRangePickUi();return true;
+ }
+ pickedPassageTextRange=candidate;rememberedPassageSelection=candidate;passageRangePickMode=false;passageRangePickStart=null;
+ showPassageTextRangeSelection(candidate.start,candidate.end);
+ updatePassageRangePickUi();refreshRememberedPassageSelection();
+ return true;
+}
+function refreshRememberedPassageSelection(){
+ const selection=window.getSelection();
+ if(selection&&!selection.isCollapsed){
+  const candidate=passageTextSelectionCandidate();
+  if(candidate)rememberedPassageSelection=candidate;
+ }
+ const button=document.getElementById('addSelectedWordBtn');
+ const preview=document.getElementById('boundaryAddPreview');
+ if(!button||!preview)return;
+ const candidate=passageTextSelectionCandidate()||pickedPassageTextRange||rememberedPassageSelection;
+ button.disabled=!candidate;
+ preview.textContent=candidate?(candidate.surface===candidate.normalized?`Ready to add: 「${candidate.surface}」`:`Ready to add 「${candidate.normalized}」 (source range contains spaces)`):'No untracked text selected.';
+}
+function addSelectedPassageWord(){
+ if(!currentAnalysis||!boundaryEditMode)return;
+ const candidate=passageTextSelectionCandidate()||pickedPassageTextRange||rememberedPassageSelection;
+ if(!candidate){showToast('Select untracked text in the passage first.');return;}
+ const {start,end,surface}=candidate;
+ if(currentAnalysis.tokens.some(token=>start<token.end&&end>token.index)){rememberedPassageSelection=null;refreshRememberedPassageSelection();showToast('That selection overlaps an existing word. Select only untracked text.');return;}
+ pushBoundaryUndo();
+ const token={surface,index:start,end,word:surface,dictMatchedBy:surface,dictMatchType:'passage-specific manually added word',dictPos:[]};
+ assignManualPassageToken(token);
+ let insertAt=currentAnalysis.tokens.findIndex(item=>item.index>start);
+ if(insertAt<0)insertAt=currentAnalysis.tokens.length;
+ currentAnalysis.tokens.splice(insertAt,0,token);
+ selectedWordIndex=insertAt;
+ if(!currentAnalysis.manualBoundaryCorrections)currentAnalysis.manualBoundaryCorrections=[];
+ currentAnalysis.manualBoundaryCorrections.push({type:'add',surface,start,end,word:token.word});
+ rememberedPassageSelection=null;pickedPassageTextRange=null;passageRangePickMode=false;passageRangePickStart=null;
+ try{window.getSelection()?.removeAllRanges();}catch{}
+ updatePassageRangePickUi();
+ finalizeBoundaryEdit(`Added 「${token.surface}」 as a word.`);
+}
+function hasBoundaryChanges(){
+ const original=currentAnalysis?.originalTokens||[],current=currentAnalysis?.tokens||[];
+ return original.length!==current.length||original.some((token,index)=>{const other=current[index];return !other||token.index!==other.index||token.end!==other.end||token.word!==other.word;});
+}
+function updateBoundaryEditor(){
+ const panel=document.getElementById('boundaryEditHint');
+ const empty=document.getElementById('boundaryEditorEmpty');
+ const selectedBox=document.getElementById('boundaryEditorSelected');
+ const wordLabel=document.getElementById('boundaryEditorWord');
+ const cuts=document.getElementById('boundarySplitPoints');
+ const splitNote=document.getElementById('boundarySplitNote');
+ const previousButton=document.getElementById('mergePreviousBtn');
+ const nextButton=document.getElementById('mergeNextBtn');
+ const extendLeftButton=document.getElementById('extendLeftBtn');
+ const extendRightButton=document.getElementById('extendRightBtn');
+ const extendNote=document.getElementById('boundaryExtendNote');
+ const shortenLeftButton=document.getElementById('shortenLeftBtn');
+ const shortenRightButton=document.getElementById('shortenRightBtn');
+ const removeWordButton=document.getElementById('removePassageWordBtn');
+ const undoButton=document.getElementById('undoBoundaryBtn');
+ const resetButton=document.getElementById('resetBoundaryBtn');
+ if(!panel)return;
+ panel.classList.toggle('hidden',!boundaryEditMode);
+ if(!boundaryEditMode)return;
+ const tokens=currentAnalysis?.tokens||[];
+ const token=Number.isInteger(selectedWordIndex)?tokens[selectedWordIndex]:null;
+ empty?.classList.toggle('hidden',!!token);
+ selectedBox?.classList.toggle('hidden',!token);
+ if(token){
+  wordLabel.textContent=token.surface;
+  const graphemes=getBoundaryGraphemes(token.surface);
+  if(cuts){
+   let html='';
+   graphemes.forEach((part,index)=>{
+    html+=`<span class="boundary-editor-char">${esc(part.text)}</span>`;
+    if(index<graphemes.length-1){
+     const boundary=token.index+graphemes[index+1].index;
+     html+=`<button class="boundary-cut" type="button" data-split-boundary="${boundary}" aria-label="Split between ${esc(part.text)} and ${esc(graphemes[index+1].text)}" title="Split here">│</button>`;
+    }
+   });
+   cuts.innerHTML=html;
+  }
+  if(splitNote)splitNote.textContent=graphemes.length>1?'Tap one of the dividers between characters to split the word at that point.':'This word has only one character, so it has no internal split point.';
+  const previous=tokens[selectedWordIndex-1],next=tokens[selectedWordIndex+1];
+  if(previousButton)previousButton.disabled=!canMergePassageTokens(previous,token);
+  if(nextButton)nextButton.disabled=!canMergePassageTokens(token,next);
+  const leftPart=adjacentPassageGrapheme(currentAnalysis.text,token.index,'left');
+  const rightPart=adjacentPassageGrapheme(currentAnalysis.text,token.end,'right');
+  const leftCanExtend=isExtendablePassageGrapheme(leftPart);
+  const rightCanExtend=isExtendablePassageGrapheme(rightPart);
+  if(extendLeftButton){extendLeftButton.disabled=!leftCanExtend;extendLeftButton.textContent=leftCanExtend?`← Extend with 「${leftPart.text}」`:'← Cannot extend';}
+  if(extendRightButton){extendRightButton.disabled=!rightCanExtend;extendRightButton.textContent=rightCanExtend?`Extend with 「${rightPart.text}」 →`:'Cannot extend →';}
+  if(extendNote)extendNote.textContent='The character shown on each button will be absorbed into this word. If it currently belongs to a neighboring detected word, that neighbor will be shortened or removed accordingly.';
+  const canShorten=graphemes.length>1;
+  if(shortenLeftButton){shortenLeftButton.disabled=!canShorten;shortenLeftButton.textContent=canShorten?`← Remove 「${graphemes[0].text}」`:'← Cannot shorten';}
+  if(shortenRightButton){const last=graphemes[graphemes.length-1];shortenRightButton.disabled=!canShorten;shortenRightButton.textContent=canShorten?`Remove 「${last.text}」 →`:'Cannot shorten →';}
+  if(removeWordButton)removeWordButton.disabled=false;
+ }else{
+  if(cuts)cuts.replaceChildren();
+  if(previousButton)previousButton.disabled=true;
+  if(nextButton)nextButton.disabled=true;
+  if(extendLeftButton){extendLeftButton.disabled=true;extendLeftButton.textContent='← Extend left';}
+  if(extendRightButton){extendRightButton.disabled=true;extendRightButton.textContent='Extend right →';}
+  if(shortenLeftButton){shortenLeftButton.disabled=true;shortenLeftButton.textContent='← Remove first character';}
+  if(shortenRightButton){shortenRightButton.disabled=true;shortenRightButton.textContent='Remove last character →';}
+  if(removeWordButton)removeWordButton.disabled=true;
+ }
+ refreshRememberedPassageSelection();
+ if(undoButton)undoButton.disabled=!boundaryUndoStack.length;
+ if(resetButton)resetButton.disabled=!hasBoundaryChanges();
+}
+function renderAnalysis(preserveScroll=true,options={}){
  if(!currentAnalysis)return;
  const passageView=document.getElementById('passageView');
  const passageScroll=preserveScroll?passageView.scrollTop:0;
@@ -1559,99 +2547,43 @@ function renderAnalysis(preserveScroll=true){
   const t=tokens[tokenIndex];
   if(t.index<pos)continue;
   out+=passageCharsHtml(text.slice(pos,t.index),pos);
-  const entry=getEntry(t.word),status=normalizeStatus(entry?.status);
-  const visualStatus=status;
-  out+=wordBoundaryHandle(tokenIndex,'start',t.index);
+  const entry=t.entryRef||(t.entryKey&&vocabLookup?.get(t.entryKey))||getEntry(t.word),status=normalizeStatus(entry?.status);
   const selected=boundaryEditMode&&selectedWordIndex===tokenIndex?' selected-word':'';
-  out+=`<span class="${visualStatus} jpdict-hover passage-word${selected}" data-token-index="${tokenIndex}" data-entry-key="${esc(entry?.key||identityKey(t.word))}" data-jpdict="${esc(entry?.word||t.word)}" data-jpdict-surface="${esc(t.surface)}" title="${esc(t.surface)} → ${esc(t.word)} · tap for reading and meaning">${passageCharsHtml(text.slice(t.index,t.end),t.index)}</span>`;
-  out+=wordBoundaryHandle(tokenIndex,'end',t.end);
-  const next=tokens[tokenIndex+1];
-  if(next&&t.end===next.index&&selectedWordIndex!==tokenIndex&&selectedWordIndex!==tokenIndex+1)out+=passageBoundaryHtml(t.end);
+  const editAttrs=boundaryEditMode?` role="button" tabindex="0" aria-pressed="${selected?'true':'false'}"`:'';
+  out+=`<span class="${status} jpdict-hover passage-word${selected}" data-token-index="${tokenIndex}" data-entry-key="${esc(entry?.key||identityKey(t.word))}" data-jpdict="${esc(entry?.word||t.word)}" data-jpdict-surface="${esc(t.surface)}" title="${esc(t.surface)} → ${esc(t.word)} · tap for reading and meaning"${editAttrs}>${passageCharsHtml(text.slice(t.index,t.end),t.index)}</span>`;
   pos=t.end;
  }
  out+=passageCharsHtml(text.slice(pos),pos);
  passageView.innerHTML=out;
  passageView.classList.toggle('boundary-edit-mode',boundaryEditMode);
  const editButton=document.getElementById('editBoundariesBtn');
- const editHint=document.getElementById('boundaryEditHint');
- if(editButton){editButton.classList.toggle('primary',boundaryEditMode);editButton.setAttribute('aria-pressed',String(boundaryEditMode));editButton.textContent=boundaryEditMode?'Done':'Edit';}
- if(editHint)editHint.classList.toggle('hidden',!boundaryEditMode);
+ if(editButton){editButton.classList.toggle('primary',boundaryEditMode);editButton.setAttribute('aria-pressed',String(boundaryEditMode));editButton.textContent=boundaryEditMode?'Done editing':'Edit boundaries';}
  const spanIndex=new Map();
  for(const span of passageView.querySelectorAll('[data-entry-key]')){const key=span.dataset.entryKey;let list=spanIndex.get(key);if(!list)spanIndex.set(key,list=[]);list.push(span);}
  currentAnalysis.passageSpanIndex=spanIndex;
  if(!preserveScroll){
   for(const id of ['rustyDetails','meaningDetails','readingDetails','dontKnowDetails','skippedDetails']){const d=document.getElementById(id);d.open=false;const list=d.querySelector('.review-bucket-list,.wordgrid');if(list){list.replaceChildren();delete list.dataset.rendered;delete list.dataset.limit;}}
  }
- passageView.querySelectorAll('.word-boundary-handle').forEach(handle=>{
-  handle.addEventListener('pointerdown',beginWordBoundaryDrag);
-  handle.addEventListener('keydown',nudgeWordBoundaryWithKeyboard);
-  handle.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();});
- });
- renderReviewBuckets(preserveScroll);
+ updateBoundaryEditor();
+ renderReviewBuckets(preserveScroll,{suppressAutoScroll:options.boundaryEdit===true});
  passageView.scrollTop=passageScroll;
 }
-function nearestPassageBoundary(clientX,clientY){
- const chars=[...document.querySelectorAll('#passageView .passage-char')];
- let best=null,bestDistance=Infinity;
- for(const span of chars){
-  const rect=span.getBoundingClientRect();
-  if(!rect.width&&!rect.height)continue;
-  const y=rect.top+rect.height/2;
-  const candidates=[{index:Number(span.dataset.charStart),x:rect.left},{index:Number(span.dataset.charEnd),x:rect.right}];
-  for(const candidate of candidates){
-   if(!isSafeTextBoundary(currentAnalysis.text,candidate.index))continue;
-   const dx=clientX-candidate.x,dy=(clientY-y)*1.35,distance=dx*dx+dy*dy;
-   if(distance<bestDistance){bestDistance=distance;best=candidate.index;}
-  }
- }
- return best;
+function pushBoundaryUndo(){
+ if(!currentAnalysis)return;
+ boundaryUndoStack.push({
+  tokens:currentAnalysis.tokens.map(token=>({...token})),
+  manualBoundaryCorrections:[...(currentAnalysis.manualBoundaryCorrections||[])],
+  selectedWordIndex
+ });
+ if(boundaryUndoStack.length>60)boundaryUndoStack.shift();
 }
-function clampWordBoundary(tokenIndex,edge,boundary){
- const tokens=currentAnalysis?.tokens||[],token=tokens[tokenIndex];if(!token)return null;
- if(edge==='start'){
-  const previous=tokens[tokenIndex-1],hasPrevious=!!previous&&previous.end===token.index;
-  const minimum=hasPrevious?previous.index+1:token.index;
-  const maximum=token.end-1;
-  return Math.max(minimum,Math.min(maximum,boundary));
- }
- const next=tokens[tokenIndex+1],hasNext=!!next&&next.index===token.end;
- const minimum=token.index+1,maximum=hasNext?next.end-1:token.end;
- return Math.max(minimum,Math.min(maximum,boundary));
-}
-function beginWordBoundaryDrag(event){
- if(event.button!==0||!currentAnalysis)return;
- const handle=event.currentTarget,tokenIndex=Number(handle.dataset.tokenIndex),edge=handle.dataset.edge;
- const token=currentAnalysis.tokens[tokenIndex];if(!token)return;
- event.preventDefault();event.stopPropagation();
- const original=edge==='start'?token.index:token.end;
- boundaryDrag={handle,tokenIndex,edge,original,proposed:original,pointerId:event.pointerId,moved:false};
- handle.classList.add('dragging');
- try{handle.setPointerCapture(event.pointerId);}catch{}
- handle.style.left=`${event.clientX}px`;handle.style.top=`${event.clientY}px`;
-}
-function moveWordBoundaryDrag(event){
- if(!boundaryDrag||event.pointerId!==boundaryDrag.pointerId)return;
- if(event.cancelable)event.preventDefault();
- const nearest=nearestPassageBoundary(event.clientX,event.clientY);if(nearest===null)return;
- const bounded=clampWordBoundary(boundaryDrag.tokenIndex,boundaryDrag.edge,nearest);if(bounded===null)return;
- boundaryDrag.proposed=bounded;boundaryDrag.moved=boundaryDrag.moved||bounded!==boundaryDrag.original;
- boundaryDrag.handle.dataset.boundary=String(bounded);
- boundaryDrag.handle.style.left=`${event.clientX}px`;boundaryDrag.handle.style.top=`${event.clientY}px`;
-}
-function endWordBoundaryDrag(event){
- if(!boundaryDrag||event.pointerId!==boundaryDrag.pointerId)return;
- const drag=boundaryDrag;boundaryDrag=null;
- drag.handle.classList.remove('dragging');drag.handle.style.left='';drag.handle.style.top='';
- if(drag.proposed!==drag.original)applyWordBoundaryCorrection(drag.tokenIndex,drag.edge,drag.proposed);
- else{selectedBoundary=drag.original;renderAnalysis(true);}
-}
-function nudgeWordBoundaryWithKeyboard(event){
- if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
- event.preventDefault();event.stopPropagation();
- const handle=event.currentTarget,tokenIndex=Number(handle.dataset.tokenIndex),edge=handle.dataset.edge;
- const current=Number(handle.dataset.boundary),step=event.key==='ArrowLeft'?-1:1;
- const next=clampWordBoundary(tokenIndex,edge,current+step);
- if(next!==null&&next!==current)applyWordBoundaryCorrection(tokenIndex,edge,next);
+function undoBoundaryEdit(){
+ if(!currentAnalysis||!boundaryUndoStack.length)return;
+ const snapshot=boundaryUndoStack.pop();
+ currentAnalysis.tokens=snapshot.tokens.map(token=>({...token}));
+ currentAnalysis.manualBoundaryCorrections=[...snapshot.manualBoundaryCorrections];
+ selectedWordIndex=snapshot.selectedWordIndex;
+ finalizeBoundaryEdit('Undid the last boundary change.');
 }
 function updateDebugAfterManualEdit(){
  syncAnalysisDebugTokens();
@@ -1662,99 +2594,164 @@ function updateDebugAfterManualEdit(){
 }
 function finalizeBoundaryEdit(message){
  if(!currentAnalysis)return;
- rebuildUniqueWordsFromCurrentTokens();updateDebugAfterManualEdit();savePassageBoundaryCorrection();save();updateCount();
- if(document.getElementById('page-words').classList.contains('active'))renderVocab();
- renderAnalysis(true);if(message)showToast(message);
+ rebuildUniqueWordsFromCurrentTokens();
+ const status=document.getElementById('boundaryEditorStatus');
+ if(status)status.textContent='Saving…';
+ // A boundary edit never changes a known/unknown status, so the global known
+ // counter does not need a full vocabulary scan. Also avoid review auto-scroll.
+ const boundarySave=persistBoundaryEditState();
+ renderAnalysis(true,{boundaryEdit:true});
+ if(message)showToast(message);
+ Promise.resolve(boundarySave).then(()=>{const el=document.getElementById('boundaryEditorStatus');if(el&&boundaryEditMode)el.textContent='Saved automatically';}).catch(error=>{console.error(error);const el=document.getElementById('boundaryEditorStatus');if(el)el.textContent='Save issue · export a backup';});
 }
 function assignManualPassageToken(token){
  token.surface=currentAnalysis.text.slice(token.index,token.end);
- token.word=token.surface;token.dictMatchedBy=token.surface;token.dictMatchType='passage-specific manual boundary';token.dictPos=[];
- const entry=getOrCreate(token.surface,token.surface);token.word=entry.word;
+ const lookupForm=token.surface.replace(/\s+/gu,'')||token.surface;
+ token.word=lookupForm;token.dictMatchedBy=lookupForm;token.dictMatchType='passage-specific manual boundary';token.dictPos=[];
+ const entry=getOrCreate(lookupForm,token.surface);token.word=entry.word;token.entryKey=entry.key;token.entryRef=entry;
 }
 function splitPassageToken(tokenIndex,boundary){
- const token=currentAnalysis?.tokens[tokenIndex];if(!token||boundary<=token.index||boundary>=token.end||!isSafeTextBoundary(currentAnalysis.text,boundary))return false;
+ const token=currentAnalysis?.tokens[tokenIndex];
+ if(!token||boundary<=token.index||boundary>=token.end||!isSafeTextBoundary(currentAnalysis.text,boundary))return false;
+ pushBoundaryUndo();
  const tokens=currentAnalysis.tokens;
  const left={...token,index:token.index,end:boundary};
  const right={...token,index:boundary,end:token.end};
  assignManualPassageToken(left);assignManualPassageToken(right);
- tokens.splice(tokenIndex,1,left,right);selectedWordIndex=null;selectedBoundary=boundary;
+ tokens.splice(tokenIndex,1,left,right);
+ selectedWordIndex=tokenIndex;
  if(!currentAnalysis.manualBoundaryCorrections)currentAnalysis.manualBoundaryCorrections=[];
  currentAnalysis.manualBoundaryCorrections.push({type:'split',boundary,left:left.surface,right:right.surface});
- finalizeBoundaryEdit(`Added a boundary between 「${left.surface}」 and 「${right.surface}」.`);return true;
+ finalizeBoundaryEdit(`Split into 「${left.surface}」 and 「${right.surface}」.`);return true;
 }
-function preferredSplitBoundary(tokenIndex,charSpan,clientX){
- const token=currentAnalysis.tokens[tokenIndex];if(!token||!charSpan)return null;
- const start=Number(charSpan.dataset.charStart),end=Number(charSpan.dataset.charEnd),rect=charSpan.getBoundingClientRect();
- const preferBefore=clientX<(rect.left+rect.right)/2;
- const candidate=preferBefore?start:end;
- if(candidate>token.index&&candidate<token.end)return candidate;
- const fallback=preferBefore?end:start;
- return fallback>token.index&&fallback<token.end?fallback:null;
-}
-function selectOrSplitPassageWord(event,wordSpan){
- if(!boundaryEditMode)return;
- const tokenIndex=Number(wordSpan.dataset.tokenIndex),token=currentAnalysis?.tokens[tokenIndex];if(!token)return;
- const charSpan=event.target.closest('.passage-char');
- if(selectedWordIndex===tokenIndex&&charSpan){
-  const split=preferredSplitBoundary(tokenIndex,charSpan,event.clientX);
-  if(split!==null){splitPassageToken(tokenIndex,split);return;}
+function extendPassageToken(tokenIndex,direction){
+ if(!currentAnalysis)return false;
+ const tokens=currentAnalysis.tokens,token=tokens[tokenIndex];if(!token)return false;
+ const part=adjacentPassageGrapheme(currentAnalysis.text,direction==='right'?token.end:token.index,direction);
+ if(!isExtendablePassageGrapheme(part))return false;
+ const oldSurface=token.surface,oldStart=token.index,oldEnd=token.end;
+ pushBoundaryUndo();
+ if(direction==='right'){
+  const next=tokens[tokenIndex+1];
+  if(next&&part.end>next.index){
+   // The added character belongs to the next detected token. Transfer just
+   // that grapheme; remove the neighbor only when it has been fully absorbed.
+   if(part.end>=next.end){
+    if(part.end!==next.end)return false;
+    tokens.splice(tokenIndex+1,1);
+   }else{
+    next.index=part.end;assignManualPassageToken(next);
+   }
+  }
+  token.end=part.end;assignManualPassageToken(token);
+ }else{
+  const previous=tokens[tokenIndex-1];
+  if(previous&&part.start<previous.end){
+   if(part.start<=previous.index){
+    if(part.start!==previous.index)return false;
+    tokens.splice(tokenIndex-1,1);tokenIndex--;
+   }else{
+    previous.end=part.start;assignManualPassageToken(previous);
+   }
+  }
+  token.index=part.start;assignManualPassageToken(token);
  }
- selectedWordIndex=tokenIndex;selectedBoundary=null;renderAnalysis(true);
-}
-function deletePassageBoundary(boundary){
- if(!currentAnalysis)return;
- const tokens=currentAnalysis.tokens;
- const leftIndex=tokens.findIndex(token=>token.end===boundary),rightIndex=tokens.findIndex(token=>token.index===boundary);
- if(leftIndex<0||rightIndex!==leftIndex+1)return;
- const left=tokens[leftIndex],right=tokens[rightIndex];
- const merged={...left,index:left.index,end:right.end};assignManualPassageToken(merged);
- tokens.splice(leftIndex,2,merged);selectedWordIndex=leftIndex;selectedBoundary=null;
+ selectedWordIndex=tokenIndex;
  if(!currentAnalysis.manualBoundaryCorrections)currentAnalysis.manualBoundaryCorrections=[];
- currentAnalysis.manualBoundaryCorrections.push({type:'merge',boundary,merged:merged.surface});
- finalizeBoundaryEdit(`Merged the words into 「${merged.surface}」.`);
+ currentAnalysis.manualBoundaryCorrections.push({type:'extend',direction,added:part.text,oldSurface,oldStart,oldEnd,newSurface:token.surface,newStart:token.index,newEnd:token.end});
+ finalizeBoundaryEdit(`Extended to 「${token.surface}」.`);return true;
+}
+function shortenPassageToken(tokenIndex,direction){
+ const token=currentAnalysis?.tokens?.[tokenIndex];if(!token)return false;
+ const graphemes=getBoundaryGraphemes(token.surface);if(graphemes.length<2)return false;
+ const removed=direction==='left'?graphemes[0]:graphemes[graphemes.length-1];
+ const oldSurface=token.surface,oldStart=token.index,oldEnd=token.end;
+ pushBoundaryUndo();
+ if(direction==='left')token.index+=removed.index+removed.text.length;
+ else token.end=token.index+removed.index;
+ assignManualPassageToken(token);
+ selectedWordIndex=tokenIndex;
+ if(!currentAnalysis.manualBoundaryCorrections)currentAnalysis.manualBoundaryCorrections=[];
+ currentAnalysis.manualBoundaryCorrections.push({type:'shorten',direction,removed:removed.text,oldSurface,oldStart,oldEnd,newSurface:token.surface,newStart:token.index,newEnd:token.end});
+ finalizeBoundaryEdit(`Shortened to 「${token.surface}」.`);return true;
+}
+function removePassageToken(tokenIndex){
+ if(!currentAnalysis||!Number.isInteger(tokenIndex))return false;
+ const token=currentAnalysis.tokens[tokenIndex];if(!token)return false;
+ pushBoundaryUndo();
+ const removed={surface:token.surface,word:token.word,start:token.index,end:token.end};
+ currentAnalysis.tokens.splice(tokenIndex,1);
+ selectedWordIndex=null;
+ if(!currentAnalysis.manualBoundaryCorrections)currentAnalysis.manualBoundaryCorrections=[];
+ currentAnalysis.manualBoundaryCorrections.push({type:'remove',...removed,scope:'this passage occurrence only'});
+ finalizeBoundaryEdit(`Removed 「${removed.surface}」 from this passage. Its vocabulary entry is preserved.`);return true;
+}
+function mergePassageTokens(leftIndex){
+ if(!currentAnalysis)return false;
+ const tokens=currentAnalysis.tokens,left=tokens[leftIndex],right=tokens[leftIndex+1];
+ if(!canMergePassageTokens(left,right))return false;
+ pushBoundaryUndo();
+ const boundary=left.end;
+ const merged={...left,index:left.index,end:right.end};assignManualPassageToken(merged);
+ tokens.splice(leftIndex,2,merged);selectedWordIndex=leftIndex;
+ if(!currentAnalysis.manualBoundaryCorrections)currentAnalysis.manualBoundaryCorrections=[];
+ currentAnalysis.manualBoundaryCorrections.push({type:'merge',boundary,left:left.surface,right:right.surface,merged:merged.surface,normalizedWord:merged.word});
+ finalizeBoundaryEdit(`Joined into 「${merged.surface}」.`);return true;
+}
+function resetPassageBoundaries(){
+ if(!currentAnalysis?.originalTokens?.length)return;
+ if(!window.confirm('Reset this passage to its automatic word boundaries? Your other vocabulary and notes will stay unchanged.'))return;
+ pushBoundaryUndo();
+ currentAnalysis.tokens=currentAnalysis.originalTokens.map(token=>({...token}));
+ currentAnalysis.manualBoundaryCorrections=[];
+ selectedWordIndex=null;
+ delete passageBoundaryCorrections[currentAnalysis.text];
+ const status=document.getElementById('boundaryEditorStatus');if(status)status.textContent='Saving…';
+ rebuildUniqueWordsFromCurrentTokens();
+ const persistence=(()=>{vocabLookup=null;repairEntriesCache=null;kanaLexiconCache=null;surfaceLexiconCache=null;return queueTrackerWriteAll({vocab,passageBoundaries:passageBoundaryCorrections});})();
+ renderAnalysis(true,{boundaryEdit:true});
+ Promise.resolve(persistence).then(()=>{const el=document.getElementById('boundaryEditorStatus');if(el&&boundaryEditMode)el.textContent='Automatic boundaries restored';}).catch(error=>{console.error(error);const el=document.getElementById('boundaryEditorStatus');if(el)el.textContent='Save issue · export a backup';});
+ showToast('Restored the automatic segmentation for this passage.');
+}
+function selectPassageWord(tokenIndex){
+ if(!boundaryEditMode||!currentAnalysis?.tokens[tokenIndex])return;
+ const passageView=document.getElementById('passageView');
+ const previous=passageView.querySelector('.passage-word.selected-word');
+ if(previous){previous.classList.remove('selected-word');previous.setAttribute('aria-pressed','false');}
+ selectedWordIndex=tokenIndex;
+ const selected=passageView.querySelector(`.passage-word[data-token-index="${tokenIndex}"]`);
+ if(selected){selected.classList.add('selected-word');selected.setAttribute('aria-pressed','true');}
+ updateBoundaryEditor();
 }
 function handlePassageEditClick(event){
- const deleteButton=event.target.closest('[data-delete-boundary]');
- if(deleteButton&&boundaryEditMode){event.preventDefault();event.stopPropagation();deletePassageBoundary(Number(deleteButton.dataset.deleteBoundary));return;}
+ if(passageRangePickMode&&handlePassageRangePickClick(event))return;
  if(!boundaryEditMode)return;
- const boundaryButton=event.target.closest('.passage-boundary');
- if(boundaryButton){event.preventDefault();event.stopPropagation();selectedBoundary=Number(boundaryButton.dataset.boundary);selectedWordIndex=null;renderAnalysis(true);return;}
- const handle=event.target.closest('.word-boundary-handle');
- if(handle)return;
  const wordSpan=event.target.closest('.passage-word');
- if(wordSpan){event.preventDefault();event.stopPropagation();selectOrSplitPassageWord(event,wordSpan);return;}
- if(!event.target.closest('.boundary-delete')){selectedWordIndex=null;selectedBoundary=null;renderAnalysis(true);}
+ if(wordSpan){event.preventDefault();event.stopPropagation();selectPassageWord(Number(wordSpan.dataset.tokenIndex));return;}
+}
+function handleBoundaryEditorClick(event){
+ const cut=event.target.closest('[data-split-boundary]');
+ if(cut&&boundaryEditMode&&Number.isInteger(selectedWordIndex)){
+  event.preventDefault();splitPassageToken(selectedWordIndex,Number(cut.dataset.splitBoundary));return;
+ }
 }
 function rebuildUniqueWordsFromCurrentTokens(){
  const unique=new Map();
- currentAnalysis.tokens.sort((a,b)=>a.index-b.index);
+ // Boundary operations preserve source order. Reuse the existing O(1) lookup
+ // for unchanged tokens instead of calling getOrCreate() for every occurrence;
+ // getOrCreate() performs an exact vocab scan and is needed only as a fallback.
  for(const token of currentAnalysis.tokens){
-  const entry=getOrCreate(token.word,token.surface),word=entry.word,key=entry.key;
-  if(!unique.has(key))unique.set(key,{key,word,entry,surfaces:[],count:0});
-  const item=unique.get(key);item.count++;if(!item.surfaces.includes(token.surface))item.surfaces.push(token.surface);
+  let entry=token.entryRef||(token.entryKey&&vocabLookup?.get(token.entryKey))||getEntry(token.word);
+  if(!entry){entry=getOrCreate(token.word,token.surface,{strictCanonical:true});token.word=entry.word;token.entryKey=entry.key;token.entryRef=entry;}
+  const word=entry.word,key=entry.key;
+  let item=unique.get(key);
+  if(!item){item={key,word,entry,surfaces:[],count:0};unique.set(key,item);}
+  item.count++;
+  if(!item.surfaces.includes(token.surface))item.surfaces.push(token.surface);
  }
  currentAnalysis.unique=[...unique.values()];
- currentAnalysis.reviewTotal=currentAnalysis.unique.filter(item=>normalizeStatus(getEntry(item.word)?.status)==='pending').length;
+ currentAnalysis.reviewTotal=currentAnalysis.unique.reduce((total,item)=>total+(normalizeStatus(item.entry?.status)==='pending'?1:0),0);
 }
-function applyWordBoundaryCorrection(tokenIndex,edge,boundary){
- if(!currentAnalysis)return;
- const token=currentAnalysis.tokens[tokenIndex];if(!token)return;
- const tokens=currentAnalysis.tokens,old={surface:token.surface,index:token.index,end:token.end,word:token.word};
- if(edge==='start'){
-  const previous=tokens[tokenIndex-1];if(!previous||previous.end!==token.index)return;
-  previous.end=boundary;assignManualPassageToken(previous);
-  token.index=boundary;assignManualPassageToken(token);
- }else{
-  const next=tokens[tokenIndex+1];if(!next||next.index!==token.end)return;
-  token.end=boundary;assignManualPassageToken(token);
-  next.index=boundary;assignManualPassageToken(next);
- }
- if(!currentAnalysis.manualBoundaryCorrections)currentAnalysis.manualBoundaryCorrections=[];
- currentAnalysis.manualBoundaryCorrections.push({type:'move',edge,oldSurface:old.surface,oldStart:old.index,oldEnd:old.end,boundary,newSurface:token.surface,newStart:token.index,newEnd:token.end});
- selectedWordIndex=tokenIndex;selectedBoundary=boundary;
- finalizeBoundaryEdit(`Updated the boundary around 「${token.surface}」.`);
-}
-
 function renderReviewBucketRows(id,items,kind){
  const list=document.getElementById(id);if(!list)return;
  const scrollTop=list.scrollTop,fragment=document.createDocumentFragment();
@@ -1803,7 +2800,7 @@ function scrollCurrentReviewWordIntoView(item){
  });
 }
 
-function renderReviewBuckets(preserveScroll=true){
+function renderReviewBuckets(preserveScroll=true,options={}){
  if(!currentAnalysis)return;
  const grouped={pending:[],meaning:[],reading:[],unknown:[],known:[],rusty:[],skipped:[]};
  for(const item of currentAnalysis.unique){
@@ -1853,9 +2850,9 @@ function renderReviewBuckets(preserveScroll=true){
    const chosen=btn.dataset.set;setEntryStatus(entry.key,chosen);
    if(chosen==='skipped')showToast('Skipped from future reviews. You can restore it below.');
   }));
-  scrollCurrentReviewWordIntoView(item);
+  if(!options.suppressAutoScroll)scrollCurrentReviewWordIntoView(item);
  }else{
-  scrollCurrentReviewWordIntoView(null);
+  if(!options.suppressAutoScroll)scrollCurrentReviewWordIntoView(null);
   const total=currentAnalysis.reviewTotal||0;
   root.innerHTML=`<div class="flash-review-complete"><strong>Passage review complete</strong><div>${total.toLocaleString()} word${total===1?'':'s'} classified. The passage colors and summary below show your results.</div></div>`;
  }
@@ -2303,23 +3300,23 @@ function downloadPreCommandBackup(){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=`japanese-word-tracker-before-commands-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
-function applyCommandBatch(){
+async function applyCommandBatch(){
  if(!pendingCommandBatch)return;
  const preview=document.getElementById('commandPreview'),status=document.getElementById('commandStatus');
- const beforeVocab=localStorage.getItem(STORAGE_KEY),beforeCorrections=localStorage.getItem(CORRECTIONS_KEY);
+ const beforeVocab=vocab,beforeCorrections=userLemmaOverrides,batch=pendingCommandBatch;
  try{
   downloadPreCommandBackup();
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(pendingCommandBatch.vocab));
-  localStorage.setItem(CORRECTIONS_KEY,JSON.stringify(pendingCommandBatch.overrides));
-  vocab=pendingCommandBatch.vocab;userLemmaOverrides=pendingCommandBatch.overrides;vocabLookup=null;repairEntriesCache=null;
+  vocab=batch.vocab;userLemmaOverrides=batch.overrides;vocabLookup=null;repairEntriesCache=null;
+  await persistAllTrackerState();
   rebuildCurrentAnalysisAfterRepair(Object.fromEntries(Object.entries(userLemmaOverrides)));
-  const total=pendingCommandBatch.changes.length;pendingCommandBatch=null;save();saveCorrections();updateCount();vocabPage=1;renderVocab();if(currentAnalysis)renderAnalysis();
+  const total=batch.changes.length;pendingCommandBatch=null;updateCount();vocabPage=1;renderVocab();if(currentAnalysis)renderAnalysis();
   preview.classList.add('hidden');preview.innerHTML='';status.textContent=`Applied ${total} command${total===1?'':'s'}. A pre-change backup was downloaded.`;
   showToast(`Applied ${total} vocabulary repair${total===1?'':'s'}.`);
  }catch(error){
-  try{if(beforeVocab===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,beforeVocab);if(beforeCorrections===null)localStorage.removeItem(CORRECTIONS_KEY);else localStorage.setItem(CORRECTIONS_KEY,beforeCorrections);}catch{}
-  try{vocab=beforeVocab?JSON.parse(beforeVocab):[];userLemmaOverrides=beforeCorrections?JSON.parse(beforeCorrections):{};vocabLookup=null;repairEntriesCache=null;updateCount();renderVocab();if(currentAnalysis)renderAnalysis();}catch{}
-  status.textContent=`Could not save the batch. The previous saved data was restored where possible. ${error.message||''}`;
+  vocab=beforeVocab;userLemmaOverrides=beforeCorrections;vocabLookup=null;repairEntriesCache=null;
+  try{await persistAllTrackerState();}catch{}
+  updateCount();renderVocab();if(currentAnalysis)renderAnalysis();
+  status.textContent=`Could not save the batch. Your previous in-memory data was restored. ${error.message||''}`;
   showToast('Could not save commands. Your previous data was restored where possible.');
  }
 }
@@ -2379,7 +3376,7 @@ async function importBackup(file){
   }
   try{localStorage.setItem(REVIEW_QUEUE_MIGRATION_KEY,'1');localStorage.setItem(MEANING_READING_MIGRATION_KEY,'1');}catch{}
   if(data&&data.lemmaOverrides&&typeof data.lemmaOverrides==='object'&&!Array.isArray(data.lemmaOverrides)){userLemmaOverrides={...userLemmaOverrides,...data.lemmaOverrides};saveCorrections();migrateCanonicalEntries();}
-  if(data&&data.passageBoundaryCorrections&&typeof data.passageBoundaryCorrections==='object'&&!Array.isArray(data.passageBoundaryCorrections)){passageBoundaryCorrections={...data.passageBoundaryCorrections,...passageBoundaryCorrections};localStorage.setItem(PASSAGE_BOUNDARIES_KEY,JSON.stringify(passageBoundaryCorrections));}
+  if(data&&data.passageBoundaryCorrections&&typeof data.passageBoundaryCorrections==='object'&&!Array.isArray(data.passageBoundaryCorrections)){passageBoundaryCorrections={...data.passageBoundaryCorrections,...passageBoundaryCorrections};queueTrackerWrite('passageBoundaries',passageBoundaryCorrections);}
   save();vocabPage=1;updateCount();renderVocab();if(currentAnalysis)renderAnalysis();
   document.getElementById('importMessage').textContent='Backup imported.';showToast('Backup merged successfully.');
  }catch(e){document.getElementById('importMessage').textContent=e.message;}
@@ -2389,11 +3386,45 @@ function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classLis
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.getElementById('analyzeBtn').addEventListener('click',analyzePassage);
 document.getElementById('downloadDiagnosticsBtn').addEventListener('click',downloadDiagnosticReport);
-document.getElementById('editBoundariesBtn').addEventListener('click',()=>{boundaryEditMode=!boundaryEditMode;if(!boundaryEditMode){selectedWordIndex=null;selectedBoundary=null;boundaryDrag=null;}if(currentAnalysis)renderAnalysis(true);});
+document.getElementById('editBoundariesBtn').addEventListener('click',()=>{
+ if(!currentAnalysis){showToast('Analyze a passage before editing its boundaries.');return;}
+ boundaryEditMode=!boundaryEditMode;
+ if(!boundaryEditMode){selectedWordIndex=null;cancelPassageRangePick();}
+ if(boundaryEditMode)selectedWordIndex=null;
+ renderAnalysis(true);
+});
 document.getElementById('passageView').addEventListener('click',handlePassageEditClick);
-document.addEventListener('pointermove',moveWordBoundaryDrag,{passive:false});
-document.addEventListener('pointerup',endWordBoundaryDrag);
-document.addEventListener('pointercancel',endWordBoundaryDrag);
+document.getElementById('passageView').addEventListener('keydown',event=>{
+ const word=event.target.closest('.passage-word');
+ if(!boundaryEditMode||!word||!['Enter',' '].includes(event.key))return;
+ event.preventDefault();selectPassageWord(Number(word.dataset.tokenIndex));
+});
+document.getElementById('boundaryEditHint').addEventListener('click',handleBoundaryEditorClick);
+document.getElementById('extendLeftBtn').addEventListener('click',()=>{if(Number.isInteger(selectedWordIndex))extendPassageToken(selectedWordIndex,'left');});
+document.getElementById('extendRightBtn').addEventListener('click',()=>{if(Number.isInteger(selectedWordIndex))extendPassageToken(selectedWordIndex,'right');});
+document.getElementById('mergePreviousBtn').addEventListener('click',()=>{if(Number.isInteger(selectedWordIndex))mergePassageTokens(selectedWordIndex-1);});
+document.getElementById('mergeNextBtn').addEventListener('click',()=>{if(Number.isInteger(selectedWordIndex))mergePassageTokens(selectedWordIndex);});
+document.getElementById('shortenLeftBtn').addEventListener('click',()=>{if(Number.isInteger(selectedWordIndex))shortenPassageToken(selectedWordIndex,'left');});
+document.getElementById('shortenRightBtn').addEventListener('click',()=>{if(Number.isInteger(selectedWordIndex))shortenPassageToken(selectedWordIndex,'right');});
+document.getElementById('removePassageWordBtn').addEventListener('click',()=>{if(Number.isInteger(selectedWordIndex))removePassageToken(selectedWordIndex);});
+document.getElementById('addSelectedWordBtn').addEventListener('mousedown',event=>event.preventDefault());
+document.getElementById('addSelectedWordBtn').addEventListener('click',addSelectedPassageWord);
+document.getElementById('pickPassageRangeBtn').addEventListener('click',startPassageRangePick);
+document.getElementById('cancelPassageRangePickBtn').addEventListener('click',cancelPassageRangePick);
+document.getElementById('passageView').addEventListener('pointerdown',()=>{if(!passageRangePickMode){rememberedPassageSelection=null;refreshRememberedPassageSelection();}},{passive:true});
+document.addEventListener('selectionchange',refreshRememberedPassageSelection);
+document.getElementById('undoBoundaryBtn').addEventListener('click',undoBoundaryEdit);
+document.getElementById('resetBoundaryBtn').addEventListener('click',resetPassageBoundaries);
+document.addEventListener('keydown',event=>{
+ if(!boundaryEditMode)return;
+ if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'){
+  event.preventDefault();undoBoundaryEdit();return;
+ }
+ if(event.key==='Escape'&&passageRangePickMode){cancelPassageRangePick();return;}
+ if(event.key==='Escape'&&selectedWordIndex!==null){
+  selectedWordIndex=null;renderAnalysis(true);
+ }
+});
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
  const active=document.activeElement;if(active&&(/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)||active.isContentEditable))return;
@@ -2448,8 +3479,15 @@ document.getElementById('clearCommandsBtn').addEventListener('click',()=>{docume
 document.getElementById('exportBtn').addEventListener('click',exportBackup);
 document.getElementById('exportReviewBtn').addEventListener('click',exportVocabularyReview);
 document.getElementById('importFile').addEventListener('change',e=>{if(e.target.files?.[0])importBackup(e.target.files[0]);e.target.value='';});
-load();updateCount();
-document.getElementById('engineStatus').textContent='Loading 10ten v1.29.0 recognition engine…';
+document.getElementById('engineStatus').textContent='Loading saved vocabulary into browser storage…';
+load().then(()=>{
+ updateCount();
+ document.getElementById('engineStatus').textContent='Loading Kuromojin morphology + 10ten dictionary modules…';
+}).catch(error=>{
+ console.error('Could not initialize tracker storage',error);
+ showToast('Could not initialize saved data. Do not clear browser data; export a backup if the old tracker is still open.');
+ document.getElementById('engineStatus').textContent='Storage initialization failed · keep this tab open and export a backup before troubleshooting';
+});
 
 // Endless dictionary-backed study mode. The learner ends the session explicitly.
 window.studySessionState=null;
@@ -4045,9 +5083,9 @@ function setDictStatus(message,kind=''){
  if(statusEl)statusEl.className='lookup-engine-status'+(kind?' '+kind:'');
  const engineStatus=document.getElementById('engineStatus');
  if(engineStatus){
-  if(window.TenTenDictionary?.isReady?.())engineStatus.textContent='10ten v1.29.0 recognition engine ready · personal vocabulary matching enabled';
-  else if(kind==='error')engineStatus.textContent='10ten recognition engine unavailable';
-  else engineStatus.textContent='Loading 10ten v1.29.0 recognition engine…';
+  if(window.TenTenDictionary?.isReady?.())engineStatus.textContent='10ten dictionary ready · select Kuromojin morphology or legacy scanner';
+  else if(kind==='error')engineStatus.textContent='10ten dictionary engine unavailable';
+  else engineStatus.textContent='Loading 10ten dictionary engine…';
  }
 }
 function setDictError(message){if(!errorEl)return;errorEl.textContent=message;errorEl.classList.remove('hidden');}
@@ -4064,7 +5102,7 @@ function updateDictProgress(){
   progressBar.style.width=Math.max(2,p*100)+'%';
  }else if(jpdictDb.words?.state==='ok'){
   progressWrap?.classList.add('hidden');progressBar.style.width='100%';
-  jpdictReady=true;setDictStatus('Word dictionary ready · 10ten v1.29.0 recognition enabled locally','ready');
+  jpdictReady=true;setDictStatus('Word dictionary ready · 10ten dictionary lookup enabled locally','ready');
  }else if(progressWrap){progressWrap.classList.add('hidden');}
 }
 async function loadNormalJp(){
@@ -4104,7 +5142,7 @@ async function openJpdictDb(){
  jpdictDb.addChangeListener(()=>updateDictProgress());
  try{await jpdictDb.ready;}catch(err){jpdictDb=null;throw err;}
  if(jpdictDb.words?.state==='ok'){
-  jpdictReady=true;setDictStatus('Word dictionary ready · 10ten v1.29.0 recognition enabled locally','ready');
+  jpdictReady=true;setDictStatus('Word dictionary ready · 10ten dictionary lookup enabled locally','ready');
  }else setDictStatus('10ten modules loaded · install the word dictionary to enable recognition');
  return jpdictDb;
 }
@@ -4120,7 +5158,7 @@ async function installJpdict(){
    await db.update({series:'words',lang:'en'});
   }
   if(db.words?.state==='ok'){
-   jpdictReady=true;setDictStatus('Word dictionary ready · 10ten v1.29.0 recognition enabled locally','ready');
+   jpdictReady=true;setDictStatus('Word dictionary ready · 10ten dictionary lookup enabled locally','ready');
    progressWrap?.classList.add('hidden');showToast('Japanese dictionary is ready. Tap any tracked word.');
   }else throw new Error('The download finished but the local word database is not ready.');
  }catch(err){
@@ -4170,11 +5208,27 @@ async function queryDictionary(surface,lemma){
  const core=window.TenTenCore;
  const search=async(term)=>{
   const [input,inputLengths]=core.normalizeInput(term);
+  if(!input)return null;
+  const fullOriginalLength=inputLengths[input.length];
+  // Query the dictionary index directly first. This is an exact lookup, whereas
+  // wordSearch intentionally falls back to shorter prefixes (e.g. お inside および).
+  try{
+   const exact=await window.TenTenDictionary.getWords(term,7);
+   if(exact?.length)return {data:exact,matchLen:fullOriginalLength,exact:true};
+  }catch(err){console.warn('10ten exact dictionary lookup failed for',term,err);}
   let noSplitMask=core.remapNoSplitMaskToNormalized({inputLengths});
   noSplitMask=core.addYoonToNoSplitMask({input,noSplitMask});
-  return await core.wordSearch({getWords:({input,maxResults})=>window.TenTenDictionary.getWords(input,maxResults),input,inputLengths,noSplitMask,maxResults:7});
+  const result=await core.wordSearch({getWords:({input,maxResults})=>window.TenTenDictionary.getWords(input,maxResults),input,inputLengths,noSplitMask,maxResults:7});
+  // Inflected forms are okay, but only if 10ten consumed the complete input.
+  return result?.data?.length&&result.matchLen===fullOriginalLength?result:null;
  };
- const terms=[...new Set([lemma,surface].filter(Boolean))];let found=[];let source=surface;
+ const baseTerms=[lemma,surface].filter(Boolean);
+ const terms=[...new Set(baseTerms.flatMap(term=>{
+  const normalized=String(term).normalize('NFKC');
+  if(normalized==='および')return [term,'及び'];
+  if(normalized==='及び')return [term,'および'];
+  return [term];
+ }))];let found=[];let source=surface;
  for(const term of terms){
   try{const result=await search(term);if(result?.data?.length){source=term;found=result.data.slice(0,5).map(match=>({match,term:match.matchedWord||term}));break;}}
   catch(err){console.warn('10ten dictionary lookup failed for',term,err);}
@@ -4234,7 +5288,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape')hideDictPopup();})
 // Load the small query engine without blocking the tracker UI. Dictionary data
 // itself is downloaded only when the user chooses the setup button.
 Promise.all([loadNormalJp(),loadJpdictModule()]).then(()=>openJpdictDb()).then(db=>{
- if(db.words?.state==='ok'){jpdictReady=true;setDictStatus('Word dictionary ready · 10ten v1.29.0 recognition enabled locally','ready');document.getElementById('lookupDownloadBtn').textContent='Update word dictionary';}
+ if(db.words?.state==='ok'){jpdictReady=true;setDictStatus('Word dictionary ready · 10ten dictionary lookup enabled locally','ready');document.getElementById('lookupDownloadBtn').textContent='Update word dictionary';}
  else setDictStatus('10ten modules loaded · click Download / update word dictionary to install word data');
 }).catch(err=>{
  console.warn('Dictionary initialization is not available yet',err);
@@ -4242,6 +5296,36 @@ Promise.all([loadNormalJp(),loadJpdictModule()]).then(()=>openJpdictDb()).then(d
  setDictStatus('Dictionary engine or local storage is unavailable','error');
  setDictError('Dictionary initialization did not complete. This can happen when browser storage or the package host is blocked. Check the connection and use Download / update word dictionary to retry.');
 });
+</script>
+
+
+<script>
+// Browser-side morphological analyzer. The dictionary is fetched from a pinned CDN
+// on first analysis (~5 MB); it is separate from the 10ten definition dictionary.
+(function(){
+ const DIC_PATH='https://cdn.jsdelivr.net/npm/kuromojin@3.1.0/dict/kuromojin.dict';
+ window.KuromojinReady=import('https://esm.sh/kuromojin@3.1.0')
+  .then(mod=>{
+   if(typeof DecompressionStream!=='function')throw new Error('This browser does not support DecompressionStream, which Kuromojin needs.');
+   if(typeof mod.tokenize!=='function')throw new Error('Kuromojin tokenize() was not exported.');
+   window.KuromojinTokenize=text=>mod.tokenize(text,{dicPath:DIC_PATH});
+   return true;
+  })
+  .catch(error=>{window.KuromojinError=error;console.warn('Kuromojin morphology engine did not load:',error);return false;});
+ window.KuromojinReady.then(ok=>{
+  const select=document.getElementById('recognitionEngine');
+  const status=document.getElementById('engineStatus');
+  if(select&&status&&select.value==='morphology')status.textContent=ok
+   ? 'Kuromojin ready · first analysis downloads its ~5 MB dictionary'
+   : 'Kuromojin unavailable · select the 10ten legacy matcher';
+ });
+ document.getElementById('recognitionEngine')?.addEventListener('change',()=>{
+  const select=document.getElementById('recognitionEngine'),status=document.getElementById('engineStatus');
+  if(!select||!status)return;
+  if(select.value==='10ten')status.textContent='Legacy 10ten greedy dictionary matcher selected';
+  else status.textContent=window.KuromojinError?'Kuromojin unavailable · check connection':'Kuromojin morphology selected · first analysis downloads ~5 MB';
+ });
+})();
 </script>
 
 </body>
