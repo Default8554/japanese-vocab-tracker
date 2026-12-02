@@ -242,7 +242,7 @@
         <div id="skippedList" class="wordgrid"></div>
       </details>
       <section id="studyLaunch" class="study-launch hidden">
-        <div><h3>Study this vocabulary</h3><p>Turn the words from this passage into adaptive flashcards. Unknown words appear most, meaning-known/reading-unknown words often, and rusty words less often. Fluent words are left out.</p></div>
+        <div><h3>Study this vocabulary</h3><p>Study the selected vocabulary with definitions and readings pulled automatically from the built-in Japanese dictionary. Learning words appear more often, and known words return occasionally.</p></div>
         <div class="study-options">
           <label>Word pool
             <select id="studyScope" class="field">
@@ -250,7 +250,7 @@
               <option value="all">Entire vocabulary (passage words prioritized)</option>
             </select>
           </label>
-          <div class="study-endless-note">Cards keep cycling through the selected vocabulary until you tap Done studying.</div>
+          <div class="study-endless-note">Reveal each dictionary answer, then tap Next. Cards keep cycling until you tap Done studying.</div>
           <button id="startStudyBtn" class="btn primary" type="button">Make flashcards →</button>
         </div>
       </section>
@@ -2177,7 +2177,7 @@ document.getElementById('importFile').addEventListener('change',e=>{if(e.target.
 load();updateCount();
 document.getElementById('engineStatus').textContent='Loading 10ten v1.29.0 recognition engine…';
 
-// Adaptive, endless study mode. The learner ends the session explicitly.
+// Endless dictionary-backed study mode. The learner ends the session explicitly.
 window.studySessionState=null;
 
 function studyCandidates(){
@@ -2191,44 +2191,43 @@ function studyCandidates(){
  }
  const seen=new Set();
  return source.filter(e=>{
-  if(!e||e.deleted||!e.key||seen.has(e.key))return false;
+  if(!e||e.deleted||!e.key||seen.has(e.key)||normalizeStatus(e.status)==='skipped')return false;
   seen.add(e.key);
-  // Keep every saved word in the selected pool. Known words remain eligible,
-  // so the session cycles indefinitely until the learner presses Done studying.
   return true;
  });
 }
 function chooseNextStudyEntry(state){
  const candidates=studyCandidates();
  if(!candidates.length)return null;
- // Avoid showing the last few words again immediately; if the pool is small,
- // relax that restriction rather than ending the session.
+ // Avoid immediate repeats where possible, but never stop because the deck is small.
  let pool=candidates.filter(e=>!state.recent.includes(e.key));
  if(!pool.length)pool=candidates;
+ const statusOf=e=>normalizeStatus(e.status);
  const buckets={
-  unknown:pool.filter(e=>normalizeStatus(e.status)==='unknown'),
-  meaning:pool.filter(e=>['meaning','reading'].includes(normalizeStatus(e.status))),
-  rusty:pool.filter(e=>normalizeStatus(e.status)==='rusty'),
-  known:pool.filter(e=>normalizeStatus(e.status)==='known')
+  learning:pool.filter(e=>['pending','unknown'].includes(statusOf(e))),
+  partial:pool.filter(e=>['meaning','reading'].includes(statusOf(e))),
+  rusty:pool.filter(e=>statusOf(e)==='rusty'),
+  known:pool.filter(e=>statusOf(e)==='known')
  };
  const available=[];
- if(buckets.unknown.length)available.push({items:buckets.unknown,weight:5});
- if(buckets.meaning.length)available.push({items:buckets.meaning,weight:3});
+ if(buckets.learning.length)available.push({items:buckets.learning,weight:5});
+ if(buckets.partial.length)available.push({items:buckets.partial,weight:3});
  if(buckets.rusty.length)available.push({items:buckets.rusty,weight:2});
- // Include fluent words at a lower frequency rather than exhausting the deck.
  if(buckets.known.length)available.push({items:buckets.known,weight:1});
+ // This fallback also protects older or unexpected status values from breaking the deck.
+ if(!available.length)available.push({items:pool,weight:1});
  let roll=Math.random()*available.reduce((sum,b)=>sum+b.weight,0),bucket=available[0];
  for(const b of available){roll-=b.weight;if(roll<0){bucket=b;break;}}
  const entry=bucket.items[Math.floor(Math.random()*bucket.items.length)];
  state.currentEntry=entry;
  return entry;
 }
-function finishStudySession(allCleared=false){
+function finishStudySession(){
  const state=window.studySessionState,host=document.getElementById('studySession');
  if(!host)return;
  host.innerHTML=`<div class="flash-review-complete">
-  <strong>${allCleared?'You have no learning words left in this pool!':'Study session ended.'}</strong>
-  <div style="margin-top:6px">${state?.completed||0} cards reviewed this session. Your classifications have been saved.</div>
+  <strong>Study session ended.</strong>
+  <div style="margin-top:6px">${state?.completed||0} cards reviewed. Your vocabulary classifications were left unchanged.</div>
   <button class="btn primary" id="studyAgainBtn" type="button" style="margin-top:14px">Study again</button>
  </div>`;
  host.querySelector('#studyAgainBtn').addEventListener('click',startStudySession);
@@ -2241,10 +2240,10 @@ function startStudySession(){
  }
  const candidates=studyCandidates();
  if(!candidates.length){
-  showToast('No unknown, reading-unknown, or rusty words in this study pool.');
+  showToast('There are no saved vocabulary words in this study pool yet.');
   return;
  }
- window.studySessionState={index:0,shown:false,completed:0,recent:[],currentEntry:null};
+ window.studySessionState={index:0,revealed:false,completed:0,recent:[],currentEntry:null};
  document.getElementById('studySession').classList.remove('hidden');
  renderStudyCard();
  document.getElementById('studySession').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -2253,70 +2252,57 @@ function renderStudyCard(){
  const state=window.studySessionState,host=document.getElementById('studySession');
  if(!state||!host)return;
  const entry=chooseNextStudyEntry(state);
- if(!entry){finishStudySession(true);return;}
- const status=normalizeStatus(entry.status);
- const prompt=status==='meaning'?'You know the meaning, but not this kanji reading. Recall the pronunciation.':
-  status==='reading'?'Try to recall the meaning and reading.':
-  status==='rusty'?'Recall the meaning and reading without looking.':
-  'Try to recall both the reading and the meaning.';
+ if(!entry){finishStudySession();return;}
+ state.revealed=false;
+ const savedFallback=[
+  entry.reading?`<div class="study-answer-reading">${esc(entry.reading)}</div>`:'',
+  entry.meaning?`<div class="study-answer-meaning">${esc(entry.meaning)}</div>`:''
+ ].filter(Boolean).join('');
  host.innerHTML=`<div class="study-card">
   <div class="study-session-meta"><span>Card ${state.completed+1}</span><span>${state.completed} reviewed</span></div>
   <div class="study-card-progress"><span style="width:100%"></span></div>
   <div class="study-card-word jpdict-hover" data-jpdict="${esc(entry.word)}">${esc(entry.word)}</div>
-  <div class="study-card-prompt">${esc(prompt)}</div>
+  <div class="study-card-prompt">Try to recall the reading and meaning.</div>
   <div style="text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-   <button id="revealStudyAnswer" class="btn soft" type="button">Reveal dictionary answer</button>
+   <button id="studyActionBtn" class="btn primary" type="button">Reveal answer</button>
    <button id="doneStudyBtn" class="btn" type="button">Done studying</button>
   </div>
   <div id="studyAnswer" class="study-answer">
-   <div id="studyDictionaryAnswer" class="study-dictionary-answer">Reveal the answer to look up the dictionary entry.</div>
+   <div id="studyDictionaryAnswer" class="study-dictionary-answer">Looking up the built-in dictionary…</div>
   </div>
-  <div class="study-grade">
-   <button class="btn danger" data-grade="again" type="button" disabled>Didn't know</button>
-   <button class="btn" data-grade="rusty" type="button" disabled>Rusty / slow</button>
-   <button class="btn primary" data-grade="known" type="button" disabled>Knew it</button>
-  </div>
-  <div class="flash-review-foot"><span>Learning words appear more often; known words return occasionally.</span><span>Endless review</span></div>
+  <div class="flash-review-foot"><span>Definitions and readings come from the built-in Japanese dictionary.</span><span>Endless review</span></div>
  </div>`;
- host.querySelector('#doneStudyBtn').addEventListener('click',()=>finishStudySession(false));
- host.querySelector('#revealStudyAnswer').addEventListener('click',()=>{
-  const dictBox=host.querySelector('#studyDictionaryAnswer');
-  const reveal=host.querySelector('#revealStudyAnswer');
-  const answer=host.querySelector('#studyAnswer');
-  answer.classList.add('show');
-  reveal.disabled=true;
-  reveal.textContent='Dictionary answer';
-  if(!jpdictReady){
-   dictBox.textContent='Dictionary not installed yet. Open Analyze Passage and choose Download / update the word dictionary.';
-  }else{
-   dictBox.textContent='Looking up dictionary definition…';
-   queryDictionary(entry.word,entry.word).then(result=>{
+ host.querySelector('#doneStudyBtn').addEventListener('click',()=>finishStudySession());
+ host.querySelector('#studyActionBtn').addEventListener('click',()=>{
+  const action=host.querySelector('#studyActionBtn');
+  if(!state.revealed){
+   state.revealed=true;
+   action.textContent='Next →';
+   host.querySelector('#studyAnswer').classList.add('show');
+   const dictBox=host.querySelector('#studyDictionaryAnswer');
+   dictBox.textContent='Looking up the built-in dictionary…';
+   // Fetch the definition from the dictionary already bundled/installed in this app.
+   // The Next button is enabled immediately and never waits for the lookup to finish.
+   Promise.resolve().then(()=>queryDictionary(entry.word,entry.word)).then(result=>{
     if(!dictBox.isConnected)return;
     if(result?.found?.length){
-     // Show the dictionary's actual headword, reading, parts of speech and English glosses.
      dictBox.innerHTML=result.found.map(item=>renderWordResult(item.match,entry.word)).join('<hr class="study-dict-divider">');
-    }else dictBox.textContent='No dictionary definition found for this entry.';
+    }else if(result?.notReady){
+     dictBox.innerHTML=savedFallback||'The dictionary is still loading or has not been installed in this browser yet. Use the dictionary setup in Analyze Passage, then reveal this card again.';
+    }else{
+     dictBox.innerHTML=savedFallback||'No dictionary definition was found for this word.';
+    }
    }).catch(()=>{
-    if(dictBox.isConnected)dictBox.textContent='Dictionary lookup unavailable. Check your internet connection.';
+    if(dictBox.isConnected)dictBox.innerHTML=savedFallback||'The dictionary lookup could not be completed. Check that the dictionary is installed and try this card again.';
    });
+   return;
   }
-  host.querySelectorAll('[data-grade]').forEach(b=>b.disabled=false);
- });
- host.querySelectorAll('[data-grade]').forEach(btn=>btn.addEventListener('click',()=>{
-  const grade=btn.dataset.grade;
-  // Update session state before the vocabulary renderer reacts to a status change.
   state.completed++;
   state.index++;
   state.recent.push(entry.key);
   if(state.recent.length>3)state.recent.shift();
-  window.studyAdvancing=true;
-  try{
-   if(grade==='known')setEntryStatus(entry.key,'known');
-   else if(grade==='rusty')setEntryStatus(entry.key,'rusty');
-   // "Didn't know" retains the existing learning status for frequent future review.
-  }finally{window.studyAdvancing=false;}
   renderStudyCard();
- }));
+ });
 }
 document.getElementById('startStudyBtn')?.addEventListener('click',startStudySession);
 
