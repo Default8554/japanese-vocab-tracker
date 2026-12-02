@@ -250,7 +250,7 @@
               <option value="all">Entire vocabulary (passage words prioritized)</option>
             </select>
           </label>
-          <div class="study-endless-note">Cards continue one at a time until you tap Done studying.</div>
+          <div class="study-endless-note">Cards keep cycling through the selected vocabulary until you tap Done studying.</div>
           <button id="startStudyBtn" class="btn primary" type="button">Make flashcards →</button>
         </div>
       </section>
@@ -2193,7 +2193,9 @@ function studyCandidates(){
  return source.filter(e=>{
   if(!e||e.deleted||!e.key||seen.has(e.key))return false;
   seen.add(e.key);
-  return ['unknown','meaning','rusty','reading'].includes(normalizeStatus(e.status));
+  // Keep every saved word in the selected pool. Known words remain eligible,
+  // so the session cycles indefinitely until the learner presses Done studying.
+  return true;
  });
 }
 function chooseNextStudyEntry(state){
@@ -2206,12 +2208,15 @@ function chooseNextStudyEntry(state){
  const buckets={
   unknown:pool.filter(e=>normalizeStatus(e.status)==='unknown'),
   meaning:pool.filter(e=>['meaning','reading'].includes(normalizeStatus(e.status))),
-  rusty:pool.filter(e=>normalizeStatus(e.status)==='rusty')
+  rusty:pool.filter(e=>normalizeStatus(e.status)==='rusty'),
+  known:pool.filter(e=>normalizeStatus(e.status)==='known')
  };
  const available=[];
  if(buckets.unknown.length)available.push({items:buckets.unknown,weight:5});
  if(buckets.meaning.length)available.push({items:buckets.meaning,weight:3});
  if(buckets.rusty.length)available.push({items:buckets.rusty,weight:2});
+ // Include fluent words at a lower frequency rather than exhausting the deck.
+ if(buckets.known.length)available.push({items:buckets.known,weight:1});
  let roll=Math.random()*available.reduce((sum,b)=>sum+b.weight,0),bucket=available[0];
  for(const b of available){roll-=b.weight;if(roll<0){bucket=b;break;}}
  const entry=bucket.items[Math.floor(Math.random()*bucket.items.length)];
@@ -2271,7 +2276,7 @@ function renderStudyCard(){
    <button class="btn" data-grade="rusty" type="button" disabled>Rusty / slow</button>
    <button class="btn primary" data-grade="known" type="button" disabled>Knew it</button>
   </div>
-  <div class="flash-review-foot"><span>Unknown words appear most; meaning-only and rusty words also return.</span><span>Endless review</span></div>
+  <div class="flash-review-foot"><span>Learning words appear more often; known words return occasionally.</span><span>Endless review</span></div>
  </div>`;
  host.querySelector('#doneStudyBtn').addEventListener('click',()=>finishStudySession(false));
  host.querySelector('#revealStudyAnswer').addEventListener('click',()=>{
