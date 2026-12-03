@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Japanese Word Tracker">
-<title>Japanese Word Tracker v65 — Add / Shorten / Remove Passage Words</title>
+<title>Japanese Word Tracker v68 — Saved Passages, Study Filters & Manual Dictionary</title>
 <style>
 :root{--bg:#f5f6f2;--panel:#fff;--ink:#202a23;--muted:#6e7b72;--line:#e2e8e1;--green:#176b4b;--greenbg:#e5f3eb;--red:#b9433e;--redbg:#fbe9e7;--accent:#245d4b;--amber:#986114;--amberbg:#fff3d8;--shadow:0 9px 28px rgba(26,39,29,.055);--r:18px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #245d4b33;outline-offset:2px}.top{position:sticky;top:0;z-index:5;background:#f5f6f2ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.topin{max-width:1080px;margin:auto;padding:12px 24px;display:flex;align-items:center;gap:22px;min-height:72px}.brand{display:flex;align-items:center;gap:11px;min-width:190px}.mark{width:40px;height:40px;border-radius:13px;background:var(--accent);color:#fff;display:grid;place-items:center;font:700 22px Georgia,serif}.brand b{display:block;font-size:15px;letter-spacing:-.02em}.brand small{display:block;color:var(--muted);font-size:11px}.nav{display:flex;gap:5px;flex:1}.nav button{border:0;background:transparent;border-radius:10px;padding:9px 12px;color:var(--muted);font-size:13px;font-weight:700}.nav button.active,.nav button:hover{background:#e7eee8;color:var(--accent)}.counter{margin-left:0;text-align:right;border:1px solid #dce8df;background:#f7fbf8;border-radius:13px;padding:7px 13px;min-width:115px}.counter strong{display:block;color:var(--green);font-size:25px;line-height:1.05;letter-spacing:-.05em}.counter span{font-size:10px;color:var(--muted);font-weight:750;letter-spacing:.04em}.counter-group{margin-left:auto;display:flex;gap:7px;align-items:stretch}.main{max-width:1080px;margin:auto;padding:34px 24px 70px}.page{display:none}.page.active{display:block}.heading{margin-bottom:22px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--green);font-weight:800;margin-bottom:7px}.h1{font-size:clamp(28px,4vw,36px);line-height:1.12;letter-spacing:-.05em;margin:0;font-weight:800}.desc{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:720px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:21px;margin-bottom:15px}.paneltop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.ptitle{font-weight:780;font-size:15px;letter-spacing:-.02em}.psub{color:var(--muted);font-size:12px;margin-top:3px}.textarea{display:block;width:100%;min-height:175px;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:14px 16px;background:#fff;font-size:17px;line-height:1.85;color:var(--ink)}.field{border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:13px;background:#fff;color:var(--ink);min-width:0}.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:11px;font-size:13px;font-weight:720;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.soft{background:#edf4ef;border-color:#dfe9e1;color:var(--green)}.btn:disabled{opacity:.55;cursor:wait}.note{background:#f8faf6;border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:#5d6b60;font-size:12px;line-height:1.65}.stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.stat{background:#f8faf7;border:1px solid var(--line);padding:8px 11px;border-radius:11px;font-size:12px;color:var(--muted)}.stat b{color:var(--ink);font-size:15px;margin-right:4px}.passage{font-size:21px;line-height:2.2;white-space:pre-wrap;overflow-wrap:anywhere}.passage .unknown{background:#fbe5e2;border-radius:5px;padding:1px 2px}.passage .known{background:#e2f2e8;border-radius:5px;padding:1px 2px}.passage .meaning{background:#fff0cf;border-radius:5px;padding:1px 2px}.passage .reading{background:#fbe5e2;border-radius:5px;padding:1px 2px}.passage .pending{background:#eef0ed;border-bottom:1px dashed #8d998f;border-radius:4px;padding:1px 2px}.passage .ignored{color:inherit}
@@ -246,11 +246,33 @@ html,body{max-width:100%;overflow-x:hidden;}
 @media(min-width:651px){.boundary-editor{max-width:100%;}.boundary-split-points{gap:4px;}}
 .jpdict-hover{cursor:pointer;text-decoration:underline dotted rgba(36,93,75,.42);text-underline-offset:3px;}
 
+/* v68: durable passage library, status-filtered study pools and custom dictionary entries. */
+.saved-passages-list{display:grid;gap:8px;max-height:360px;overflow:auto;}
+.saved-passage-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;min-width:0;}
+.saved-passage-main{min-width:0;flex:1;}
+.saved-passage-title{font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.saved-passage-meta{font-size:10px;color:var(--muted);margin-top:3px;}
+.saved-passage-actions{display:flex;gap:6px;flex-shrink:0;}
+.saved-passage-actions .btn{padding:7px 9px;font-size:11px;}
+.manual-dictionary-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.manual-dictionary-fields label{display:grid;gap:5px;font-size:11px;color:var(--muted);font-weight:750;min-width:0;}
+.manual-dictionary-fields .wide{grid-column:1/-1;}
+.manual-dictionary-fields textarea{resize:vertical;min-height:65px;}
+.custom-dictionary-list{display:grid;gap:8px;margin-top:14px;}
+.custom-dictionary-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-width:0;}
+.custom-dictionary-info{min-width:0;overflow-wrap:anywhere;}
+.custom-dictionary-word{font-weight:800;font-size:15px;}
+.custom-dictionary-detail{font-size:11px;color:var(--muted);margin-top:2px;}
+.custom-dictionary-actions{display:flex;gap:6px;flex-shrink:0;}
+.custom-dictionary-actions .btn{font-size:11px;padding:7px 9px;}
+.jpdict-popup .manual-dict-action{margin-top:10px;border:1px solid #d9e5da;border-radius:9px;background:#edf4ef;color:#176b4b;padding:8px 10px;font:inherit;font-size:12px;font-weight:700;line-height:1.35;cursor:pointer;pointer-events:auto;}
+.jpdict-popup{pointer-events:auto;}
+@media(max-width:650px){.manual-dictionary-fields{grid-template-columns:1fr;}.manual-dictionary-fields .wide{grid-column:auto;}.saved-passage-row{align-items:flex-start;}.saved-passage-actions{flex-direction:column;}.saved-passage-actions .btn{min-width:68px;}}
 </style>
 </head>
 <body>
 <header class="top"><div class="topin">
-  <div class="brand"><div class="mark">語</div><div><b>Japanese Word Tracker</b><small>Version 67 · Space-tolerant passage word selection</small></div></div>
+  <div class="brand"><div class="mark">語</div><div><b>Japanese Word Tracker</b><small>Version 68 · Saved passages, custom definitions & study filters</small></div></div>
   <nav class="nav"><button class="active" data-page="analyze">Analyze passage</button><button data-page="words">My vocabulary</button><button data-page="backup">Backup</button></nav>
   <div class="counter-group"><div class="counter"><strong id="knownCount">0</strong><span>MEANINGS KNOWN</span></div></div>
 </div></header>
@@ -278,6 +300,10 @@ html,body{max-width:100%;overflow-x:hidden;}
     </div>
     <div class="lookup-small" style="margin-top:6px">The morphology engine performs sentence-level word segmentation and supplies parts of speech and dictionary forms. Its first use downloads a separate ~5 MB tokenizer dictionary. The legacy 10ten matcher remains available for comparison.</div>
   </div>
+  <section class="panel saved-passages-panel" id="savedPassagesPanel">
+    <div class="paneltop"><div><div class="ptitle">Saved passages</div><div class="psub">Passages save automatically as you paste or edit them. Reopen one to continue where you left off.</div></div><span class="tag known" id="savedPassageCount">0 saved</span></div>
+    <div id="savedPassagesList" class="saved-passages-list"><div class="empty">Your passages will appear here after you paste or analyze one.</div></div>
+  </section>
   <div id="results" class="hidden">
     <div class="panel">
       <div class="paneltop"><div><div class="ptitle">Passage results</div><div class="psub">Green = meaning and reading known. Muted gold = both known but slower recall. Amber = know the meaning but cannot read this spelling. Red = neither yet. Use ⊘ to skip false detections.</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="legend"><span class="tag known">✓ Meaning + reading</span><span class="tag rusty">◷ Rusty · still known</span><span class="tag meaning">🗣 Meaning only</span><span class="tag unknown">✕ Neither</span><span class="tag skipped">⊘ Skipped</span></div><button class="btn soft" id="editBoundariesBtn" type="button" aria-pressed="false">Edit boundaries</button><button class="btn soft" id="downloadDiagnosticsBtn" type="button">Download diagnostic report ↓</button></div></div>
@@ -359,12 +385,20 @@ html,body{max-width:100%;overflow-x:hidden;}
         <div id="skippedList" class="wordgrid"></div>
       </details>
       <section id="studyLaunch" class="study-launch hidden">
-        <div><h3>Study this vocabulary</h3><p>Study the selected vocabulary with definitions and readings pulled automatically from the built-in Japanese dictionary. Learning words appear more often, and known words return occasionally.</p></div>
+        <div><h3>Study this vocabulary</h3><p>Study the selected vocabulary with built-in or manually saved readings and definitions. Choose a status filter to focus on words you do not know.</p></div>
         <div class="study-options">
           <label>Word pool
             <select id="studyScope" class="field">
               <option value="passage">Current passage only</option>
-              <option value="all">Entire vocabulary (passage words prioritized)</option>
+              <option value="all">Entire vocabulary</option>
+            </select>
+          </label>
+          <label>Study status
+            <select id="studyFilter" class="field">
+              <option value="unknown">Only unknown / unassessed words</option>
+              <option value="learning">Unknown + partially known</option>
+              <option value="review" selected>Include rusty · exclude fluent</option>
+              <option value="all">All words, including fluent</option>
             </select>
           </label>
           <div class="study-endless-note">Reveal each dictionary answer, then tap Next. Cards keep cycling until you tap Done studying.</div>
@@ -396,6 +430,18 @@ html,body{max-width:100%;overflow-x:hidden;}
       <div id="bulkProgress" class="bulk-progress hidden" role="status" aria-live="polite"><div class="bulk-progress-label"><span id="bulkProgressText">Preparing import…</span><b id="bulkProgressCount">0%</b></div><div class="bulk-progress-track"><div id="bulkProgressFill"></div></div></div>
     </div>
     <div class="note" style="margin-top:14px">You can add readings, meanings, and personal notes to any entry using “Edit details”. These fields are included in backups.</div>
+  </div>
+  <div class="panel" id="manualDictionaryPanel">
+    <div class="paneltop"><div><div class="ptitle">Manual dictionary entries</div><div class="psub">Add your own reading and definition when the built-in dictionary has no match or gives an unsuitable result.</div></div></div>
+    <div class="manual-dictionary-fields">
+      <label>Japanese word<input id="customDictWord" class="field" placeholder="例：躊躇"></label>
+      <label>Reading<input id="customDictReading" class="field" placeholder="ちゅうちょ" autocapitalize="off"></label>
+      <label class="wide">English definition<textarea id="customDictMeaning" class="field" rows="2" placeholder="hesitation; hesitating"></textarea></label>
+    </div>
+    <input id="customDictEditingKey" type="hidden" value="">
+    <div class="entry-actions"><button class="btn primary" id="saveCustomDictBtn" type="button">Save dictionary entry</button><button class="btn" id="clearCustomDictBtn" type="button">Clear</button></div>
+    <div class="manual-help">Manual entries take priority over the built-in dictionary in passage definitions and flashcards. They do not change whether you know the word.</div>
+    <div id="customDictEntriesList" class="custom-dictionary-list"><div class="empty">No manual dictionary entries yet.</div></div>
   </div>
   <div class="panel">
     <div class="paneltop"><div><div class="ptitle">Link an alternate form</div><div class="psub">Common kana and kanji spellings are combined automatically. Use this to link uncommon or ambiguous spellings that should share one entry.</div></div></div>
@@ -483,7 +529,7 @@ html,body{max-width:100%;overflow-x:hidden;}
 
 <section class="page" id="page-backup">
   <div class="heading"><div class="eyebrow">Keep your progress safe</div><h1 class="h1">Backup & restore</h1><p class="desc">Your vocabulary is saved in this browser using IndexedDB, which supports larger collections than localStorage. Export a backup periodically so you can move it to another browser or device.</p></div>
-  <div class="panel"><div class="paneltop"><div><div class="ptitle">Export your vocabulary</div><div class="psub">Downloads a JSON backup containing vocabulary entries, meaning/reading assessments, notes, corrections, and linked forms.</div></div></div><button id="exportBtn" class="btn primary">Download backup →</button></div>
+  <div class="panel"><div class="paneltop"><div><div class="ptitle">Export your vocabulary</div><div class="psub">Downloads a JSON backup containing vocabulary, corrections, saved passages, and manual dictionary entries.</div></div></div><button id="exportBtn" class="btn primary">Download backup →</button></div>
   <div class="panel"><div class="paneltop"><div><div class="ptitle">Import a backup</div><div class="psub">Merges the backup with the vocabulary already in this browser.</div></div></div><label for="importFile" class="btn">Choose backup file</label><input id="importFile" class="fileinput" type="file" accept="application/json"><span id="importMessage" class="muted" style="font-size:12px;margin-left:8px"></span></div>
   <div class="note">No data is uploaded anywhere. Clearing this browser's site data can erase your progress, so keep a backup.</div>
 </section>
@@ -491,11 +537,14 @@ html,body{max-width:100%;overflow-x:hidden;}
 <div id="toast" class="toast" role="status"></div>
 <script>
 'use strict';
+// v68: saved passages, status-filtered flashcards, and persistent manual dictionary overrides.
 // v64: incremental vocabulary refresh, no forced review auto-scroll, and debounced boundary persistence for responsive split/extend/merge edits.
 // v48: preserves clear lexical compounds missed in isolated word-list scans and skips standalone grammar fragments; keeps context-sensitive expressions out of the override list.
 const STORAGE_KEY='jp-word-tracker-v1';
 const CORRECTIONS_KEY='jp-word-tracker-user-corrections-v1';
 const PASSAGE_BOUNDARIES_KEY='jp-word-tracker-passage-boundaries-v1';
+const SAVED_PASSAGES_KEY='jp-word-tracker-saved-passages-v1';
+const MANUAL_DICTIONARY_KEY='jp-word-tracker-manual-dictionary-v1';
 // Large vocabulary collections belong in IndexedDB, not localStorage's small quota.
 // The three legacy localStorage records are imported once and removed only after
 // the IndexedDB transaction commits successfully.
@@ -535,7 +584,7 @@ function queueTrackerWrite(key,value){
   return trackerPersistQueue;
  }
  if(trackerStorageMode==='localStorage'){
-  const legacyKey=key==='vocab'?STORAGE_KEY:key==='corrections'?CORRECTIONS_KEY:PASSAGE_BOUNDARIES_KEY;
+  const legacyKey=({vocab:STORAGE_KEY,corrections:CORRECTIONS_KEY,passageBoundaries:PASSAGE_BOUNDARIES_KEY,savedPassages:SAVED_PASSAGES_KEY,manualDictionaryEntries:MANUAL_DICTIONARY_KEY})[key]||`${STORAGE_KEY}-${key}-v1`;
   try{localStorage.setItem(legacyKey,JSON.stringify(value));}
   catch(error){console.error('Local tracker save failed',error);showToast('Browser storage is full. Export a backup before closing this tab.');}
  }
@@ -551,7 +600,7 @@ function queueTrackerWriteAll(records){
   return trackerPersistQueue;
  }
  if(trackerStorageMode==='localStorage'){
-  const keyMap={vocab:STORAGE_KEY,corrections:CORRECTIONS_KEY,passageBoundaries:PASSAGE_BOUNDARIES_KEY};
+  const keyMap={vocab:STORAGE_KEY,corrections:CORRECTIONS_KEY,passageBoundaries:PASSAGE_BOUNDARIES_KEY,savedPassages:SAVED_PASSAGES_KEY,manualDictionaryEntries:MANUAL_DICTIONARY_KEY};
   try{for(const [key,value] of Object.entries(records))localStorage.setItem(keyMap[key],JSON.stringify(value));}
   catch(error){console.error('Local tracker batch save failed',error);showToast('Browser storage is full. Export a backup before closing this tab.');}
  }
@@ -559,7 +608,7 @@ function queueTrackerWriteAll(records){
 }
 function persistAllTrackerState(){
  if(trackerStorageMode==='indexeddb'&&trackerDb){
-  const snapshot={vocab,corrections:userLemmaOverrides,passageBoundaries:passageBoundaryCorrections};
+  const snapshot={vocab,corrections:userLemmaOverrides,passageBoundaries:passageBoundaryCorrections,savedPassages,manualDictionaryEntries};
   trackerPersistQueue=trackerPersistQueue.then(()=>trackerDbPutAll(trackerDb,snapshot));
   return trackerPersistQueue;
  }
@@ -567,6 +616,8 @@ function persistAllTrackerState(){
   localStorage.setItem(STORAGE_KEY,JSON.stringify(vocab));
   localStorage.setItem(CORRECTIONS_KEY,JSON.stringify(userLemmaOverrides));
   localStorage.setItem(PASSAGE_BOUNDARIES_KEY,JSON.stringify(passageBoundaryCorrections));
+  localStorage.setItem(SAVED_PASSAGES_KEY,JSON.stringify(savedPassages));
+  localStorage.setItem(MANUAL_DICTIONARY_KEY,JSON.stringify(manualDictionaryEntries));
   return Promise.resolve();
  }catch(error){return Promise.reject(error);}
 }
@@ -689,7 +740,7 @@ const EXACT_GODAN={
 '話':'す','出':'す','返':'す','貸':'す',
 '行':'く','買':'う','会':'う','使':'う','思':'う','言':'う','待':'つ','持':'つ','立':'つ','帰':'る','取':'る','作':'る','入':'る','走':'る','知':'る','切':'る','降':'る','学':'ぶ','喋':'る','困':'る','放':'つ','叶':'う','願':'う','繋':'ぐ','伝':'える','咲':'く','住':'む','転':'ぶ','混':'む','並':'ぶ'
 };
-let vocab=[];let currentAnalysis=null;let toastTimer=0;let vocabPage=1;let boundaryEditMode=false;let selectedWordIndex=null;let boundaryUndoStack=[];let passageBoundaryCorrections={};const VOCAB_PAGE_SIZE=24;let userLemmaOverrides={};let pendingRepair=null;let vocabLookup=null;let repairEntriesCache=null;let bulkImportInProgress=false;let kanaLexiconCache=null;let surfaceLexiconCache=null;let statusSaveTimer=0;let cachedMeaningCount=0;let vocabularyCountsReady=false;
+let vocab=[];let currentAnalysis=null;let toastTimer=0;let vocabPage=1;let boundaryEditMode=false;let selectedWordIndex=null;let boundaryUndoStack=[];let passageBoundaryCorrections={};let savedPassages=[];let activeSavedPassageId=null;let passageAutosaveTimer=0;let manualDictionaryEntries={};const VOCAB_PAGE_SIZE=24;let userLemmaOverrides={};let pendingRepair=null;let vocabLookup=null;let repairEntriesCache=null;let bulkImportInProgress=false;let kanaLexiconCache=null;let surfaceLexiconCache=null;let statusSaveTimer=0;let cachedMeaningCount=0;let vocabularyCountsReady=false;
 // Meaning and reading are independent dimensions; rusty records both known with slower recall.
 // known = both recalled promptly; rusty = both known after a delay; meaning/reading = one skill only; unknown = neither.
 // pending means not assessed yet; skipped is a false-positive exclusion.
@@ -720,14 +771,19 @@ async function load(){
  const legacyVocab=readLegacy(STORAGE_KEY,[]);
  const legacyCorrections=readLegacy(CORRECTIONS_KEY,{});
  const legacyBoundaries=readLegacy(PASSAGE_BOUNDARIES_KEY,{});
+ const legacySavedPassages=readLegacy(SAVED_PASSAGES_KEY,[]);
+ const legacyManualDictionary=readLegacy(MANUAL_DICTIONARY_KEY,{});
  try{
   trackerDb=await openTrackerDatabase();
-  const [dbVocab,dbCorrections,dbBoundaries]=await Promise.all([
-   trackerDbGet(trackerDb,'vocab'),trackerDbGet(trackerDb,'corrections'),trackerDbGet(trackerDb,'passageBoundaries')
+  const [dbVocab,dbCorrections,dbBoundaries,dbSavedPassages,dbManualDictionary]=await Promise.all([
+   trackerDbGet(trackerDb,'vocab'),trackerDbGet(trackerDb,'corrections'),trackerDbGet(trackerDb,'passageBoundaries'),
+   trackerDbGet(trackerDb,'savedPassages'),trackerDbGet(trackerDb,'manualDictionaryEntries')
   ]);
   vocab=Array.isArray(dbVocab)?dbVocab:(Array.isArray(legacyVocab)?legacyVocab:[]);
   userLemmaOverrides=dbCorrections&&typeof dbCorrections==='object'&&!Array.isArray(dbCorrections)?dbCorrections:(legacyCorrections&&typeof legacyCorrections==='object'&&!Array.isArray(legacyCorrections)?legacyCorrections:{});
   passageBoundaryCorrections=dbBoundaries&&typeof dbBoundaries==='object'&&!Array.isArray(dbBoundaries)?dbBoundaries:(legacyBoundaries&&typeof legacyBoundaries==='object'&&!Array.isArray(legacyBoundaries)?legacyBoundaries:{});
+  savedPassages=Array.isArray(dbSavedPassages)?dbSavedPassages:(Array.isArray(legacySavedPassages)?legacySavedPassages:[]);
+  manualDictionaryEntries=dbManualDictionary&&typeof dbManualDictionary==='object'&&!Array.isArray(dbManualDictionary)?dbManualDictionary:(legacyManualDictionary&&typeof legacyManualDictionary==='object'&&!Array.isArray(legacyManualDictionary)?legacyManualDictionary:{});
   trackerStorageMode='indexeddb';
  }catch(error){
   console.warn('IndexedDB unavailable; using best-effort localStorage fallback.',error);
@@ -735,6 +791,8 @@ async function load(){
   vocab=Array.isArray(legacyVocab)?legacyVocab:[];
   userLemmaOverrides=legacyCorrections&&typeof legacyCorrections==='object'&&!Array.isArray(legacyCorrections)?legacyCorrections:{};
   passageBoundaryCorrections=legacyBoundaries&&typeof legacyBoundaries==='object'&&!Array.isArray(legacyBoundaries)?legacyBoundaries:{};
+  savedPassages=Array.isArray(legacySavedPassages)?legacySavedPassages:[];
+  manualDictionaryEntries=legacyManualDictionary&&typeof legacyManualDictionary==='object'&&!Array.isArray(legacyManualDictionary)?legacyManualDictionary:{};
  }
  vocab=vocab.filter(x=>x&&typeof x.key==='string'&&typeof x.word==='string');
  let queueMigrationDone=false,dimensionMigrationDone=false;
@@ -758,8 +816,8 @@ async function load(){
  if(trackerStorageMode==='indexeddb'){
   // Commit the migrated data first. Only then remove the large legacy records,
   // which immediately frees the exhausted localStorage quota.
-  await trackerDbPutAll(trackerDb,{vocab,corrections:userLemmaOverrides,passageBoundaries:passageBoundaryCorrections});
-  try{localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(CORRECTIONS_KEY);localStorage.removeItem(PASSAGE_BOUNDARIES_KEY);}catch{}
+  await trackerDbPutAll(trackerDb,{vocab,corrections:userLemmaOverrides,passageBoundaries:passageBoundaryCorrections,savedPassages,manualDictionaryEntries});
+  try{localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(CORRECTIONS_KEY);localStorage.removeItem(PASSAGE_BOUNDARIES_KEY);localStorage.removeItem(SAVED_PASSAGES_KEY);localStorage.removeItem(MANUAL_DICTIONARY_KEY);}catch{}
  }else{
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(vocab));}catch(error){console.warn('Legacy vocabulary remains in memory; localStorage is full.',error);}
  }
@@ -773,8 +831,8 @@ function scheduleStatusSave(){
  if(statusSaveTimer)return;
  statusSaveTimer=setTimeout(()=>{statusSaveTimer=0;queueTrackerWrite('vocab',vocab);},800);
 }
-window.addEventListener('pagehide',()=>{flushStatusChanges();flushBoundaryEditPersistence();});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flushStatusChanges();flushBoundaryEditPersistence();}});
+window.addEventListener('pagehide',()=>{flushStatusChanges();flushBoundaryEditPersistence();flushPassageAutosave();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flushStatusChanges();flushBoundaryEditPersistence();flushPassageAutosave();}});
 function save(){
  if(statusSaveTimer){clearTimeout(statusSaveTimer);statusSaveTimer=0;}
  queueTrackerWrite('vocab',vocab);
@@ -2186,6 +2244,7 @@ async function analyzePassage(){
   save();const uniqueWords=[...unique.values()];
   currentAnalysis={text,tokens,originalTokens:result.tokens.map(token=>({...token})),unique:uniqueWords,debug:result.debug,engine:result.engine||(engine==='morphology'?'kuromojin 3.1.0 morphological analysis':'10ten v1.29.0 legacy scanner'),reviewTotal:uniqueWords.filter(item=>normalizeStatus(getEntry(item.word)?.status)==='pending').length,manualBoundaryCorrections:[]};
   selectedWordIndex=null;boundaryEditMode=false;boundaryUndoStack=[];
+  saveCurrentPassageSnapshot();
   updateCount();renderAnalysis(false);document.getElementById('results').classList.remove('hidden');
   document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
   if(!tokens.length)showToast('No dictionary words were detected. Some names or specialized terms may not be in the dictionary.');
@@ -2600,6 +2659,7 @@ function finalizeBoundaryEdit(message){
  // A boundary edit never changes a known/unknown status, so the global known
  // counter does not need a full vocabulary scan. Also avoid review auto-scroll.
  const boundarySave=persistBoundaryEditState();
+ saveCurrentPassageSnapshot();
  renderAnalysis(true,{boundaryEdit:true});
  if(message)showToast(message);
  Promise.resolve(boundarySave).then(()=>{const el=document.getElementById('boundaryEditorStatus');if(el&&boundaryEditMode)el.textContent='Saved automatically';}).catch(error=>{console.error(error);const el=document.getElementById('boundaryEditorStatus');if(el)el.textContent='Save issue · export a backup';});
@@ -2709,6 +2769,7 @@ function resetPassageBoundaries(){
  const status=document.getElementById('boundaryEditorStatus');if(status)status.textContent='Saving…';
  rebuildUniqueWordsFromCurrentTokens();
  const persistence=(()=>{vocabLookup=null;repairEntriesCache=null;kanaLexiconCache=null;surfaceLexiconCache=null;return queueTrackerWriteAll({vocab,passageBoundaries:passageBoundaryCorrections});})();
+ saveCurrentPassageSnapshot();
  renderAnalysis(true,{boundaryEdit:true});
  Promise.resolve(persistence).then(()=>{const el=document.getElementById('boundaryEditorStatus');if(el&&boundaryEditMode)el.textContent='Automatic boundaries restored';}).catch(error=>{console.error(error);const el=document.getElementById('boundaryEditorStatus');if(el)el.textContent='Save issue · export a backup';});
  showToast('Restored the automatic segmentation for this passage.');
@@ -2881,8 +2942,9 @@ function renderVocab(){
  const statuses=[['known','Both known'],['rusty','Both known · slower recall'],['meaning','Meaning known · can’t read'],['reading','Can read · meaning unknown'],['unknown','Neither known'],['pending','Not assessed'],['skipped','Skipped']];
  for(const e of pageItems){
   const row=document.createElement('div');row.className='vrow';const forms=e.forms.length?e.forms.join('、'):e.word;
-  const extras=[e.reading?`Reading: ${esc(e.reading)}`:'',e.meaning?`Meaning: ${esc(e.meaning)}`:'',e.notes?`Notes: ${esc(e.notes)}`:''].filter(Boolean).join(' · '),status=normalizeStatus(e.status);
-  row.innerHTML=`<div><div class="word jpdict-hover" data-jpdict="${esc(e.word)}">${esc(e.word)}</div><div class="wordmeta">Forms: ${esc(forms)}</div>${extras?`<div class="word-extra">${extras}</div>`:''}</div>
+  const manualEntry=getManualDictionaryEntry(e.word);
+  const extras=[e.reading?`Reading: ${esc(e.reading)}`:'',e.meaning?`Meaning: ${esc(e.meaning)}`:'',e.notes?`Notes: ${esc(e.notes)}`:''].filter(Boolean).join(' · '),manualExtra=manualEntry?[`Manual reading: ${esc(manualEntry.reading||'')}`,`Manual definition: ${esc(manualEntry.meaning||'')}`].filter(x=>!x.endsWith(': ')).join(' · '):'',status=normalizeStatus(e.status);
+  row.innerHTML=`<div><div class="word jpdict-hover" data-jpdict="${esc(e.word)}">${esc(e.word)}</div><div class="wordmeta">Forms: ${esc(forms)}</div>${extras?`<div class="word-extra">${extras}</div>`:''}${manualExtra?`<div class="word-extra">${manualExtra}</div>`:''}</div>
    <span class="badge ${status}">${e.needsMeaningReadingRecheck?'Previously rusty · reassess':statusLabel(status)}</span>
    <select class="field vocab-status" aria-label="Meaning and reading status for ${esc(e.word)}">${statuses.map(([v,label])=>`<option value="${v}" ${status===v?'selected':''}>${label}</option>`).join('')}</select>
    <details class="entry-editor"><summary>Edit details</summary><div class="editor-fields">
@@ -3296,7 +3358,7 @@ function previewCommandBatch(){
  finally{vocabCommandWorking=null;}
 }
 function downloadPreCommandBackup(){
- const data={app:'Japanese Word Tracker',version:4,reviewQueueVersion:1,meaningReadingVersion:2,exportedAt:new Date().toISOString(),vocab,lemmaOverrides:userLemmaOverrides,passageBoundaryCorrections};
+ flushPassageAutosave();const data={app:'Japanese Word Tracker',version:5,reviewQueueVersion:1,meaningReadingVersion:2,exportedAt:new Date().toISOString(),vocab,lemmaOverrides:userLemmaOverrides,passageBoundaryCorrections,savedPassages,manualDictionaryEntries};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=`japanese-word-tracker-before-commands-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
@@ -3321,7 +3383,7 @@ async function applyCommandBatch(){
  }
 }
 
-function exportBackup(){flushStatusChanges();const data={app:'Japanese Word Tracker',version:4,reviewQueueVersion:1,meaningReadingVersion:2,exportedAt:new Date().toISOString(),vocab,lemmaOverrides:userLemmaOverrides,passageBoundaryCorrections};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='japanese-word-tracker-backup.json';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);showToast('Backup downloaded.');}
+function exportBackup(){flushStatusChanges();flushPassageAutosave();const data={app:'Japanese Word Tracker',version:5,reviewQueueVersion:1,meaningReadingVersion:2,exportedAt:new Date().toISOString(),vocab,lemmaOverrides:userLemmaOverrides,passageBoundaryCorrections,savedPassages,manualDictionaryEntries};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='japanese-word-tracker-backup.json';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);showToast('Backup downloaded.');}
 function exportVocabularyReview(){
  flushStatusChanges();
  const entries=vocab
@@ -3377,14 +3439,147 @@ async function importBackup(file){
   try{localStorage.setItem(REVIEW_QUEUE_MIGRATION_KEY,'1');localStorage.setItem(MEANING_READING_MIGRATION_KEY,'1');}catch{}
   if(data&&data.lemmaOverrides&&typeof data.lemmaOverrides==='object'&&!Array.isArray(data.lemmaOverrides)){userLemmaOverrides={...userLemmaOverrides,...data.lemmaOverrides};saveCorrections();migrateCanonicalEntries();}
   if(data&&data.passageBoundaryCorrections&&typeof data.passageBoundaryCorrections==='object'&&!Array.isArray(data.passageBoundaryCorrections)){passageBoundaryCorrections={...data.passageBoundaryCorrections,...passageBoundaryCorrections};queueTrackerWrite('passageBoundaries',passageBoundaryCorrections);}
-  save();vocabPage=1;updateCount();renderVocab();if(currentAnalysis)renderAnalysis();
+  if(Array.isArray(data?.savedPassages)){const byId=new Map(savedPassages.map(x=>[x.id,x]));for(const item of data.savedPassages){if(item&&typeof item.text==='string'&&item.id&&!byId.has(item.id))byId.set(item.id,item);}savedPassages=[...byId.values()].sort((a,b)=>(Date.parse(b.updatedAt||b.createdAt||0)||0)-(Date.parse(a.updatedAt||a.createdAt||0)||0));queueTrackerWrite('savedPassages',savedPassages);}
+  if(data?.manualDictionaryEntries&&typeof data.manualDictionaryEntries==='object'&&!Array.isArray(data.manualDictionaryEntries)){manualDictionaryEntries={...data.manualDictionaryEntries,...manualDictionaryEntries};queueTrackerWrite('manualDictionaryEntries',manualDictionaryEntries);}
+  save();vocabPage=1;updateCount();renderVocab();renderSavedPassages();renderManualDictionaryEntries();if(currentAnalysis)renderAnalysis();
   document.getElementById('importMessage').textContent='Backup imported.';showToast('Backup merged successfully.');
  }catch(e){document.getElementById('importMessage').textContent=e.message;}
 }
+function passageTokenSnapshot(token){
+ return {surface:String(token.surface||''),index:Number(token.index)||0,end:Number(token.end)||0,word:String(token.word||token.surface||''),dictMatchedBy:token.dictMatchedBy||'',dictMatchType:token.dictMatchType||'',dictPos:Array.isArray(token.dictPos)?token.dictPos:[]};
+}
+function savePassageDraft(text){
+ text=String(text??'');if(!text.trim())return null;
+ const now=new Date().toISOString();
+ let record=savedPassages.find(x=>x.id===activeSavedPassageId);
+ if(record&&record.text!==text&&record.analysisSnapshot){record=null;activeSavedPassageId=null;}
+ if(!record)record=savedPassages.find(x=>x.text===text);
+ if(!record){record={id:uid(),text,createdAt:now,updatedAt:now,analyzed:false,analysisSnapshot:null};savedPassages.unshift(record);}
+ else{record.text=text;record.updatedAt=now;}
+ record.updatedAt=now;activeSavedPassageId=record.id;
+ savedPassages.sort((a,b)=>(Date.parse(b.updatedAt||b.createdAt||0)||0)-(Date.parse(a.updatedAt||a.createdAt||0)||0));
+ queueTrackerWrite('savedPassages',savedPassages);renderSavedPassages();return record;
+}
+function flushPassageAutosave(){
+ if(passageAutosaveTimer){clearTimeout(passageAutosaveTimer);passageAutosaveTimer=0;}
+ const input=document.getElementById('passageInput');if(input?.value.trim())savePassageDraft(input.value);
+}
+function schedulePassageAutosave(){
+ if(passageAutosaveTimer)clearTimeout(passageAutosaveTimer);
+ passageAutosaveTimer=setTimeout(()=>{passageAutosaveTimer=0;const input=document.getElementById('passageInput');if(input?.value.trim())savePassageDraft(input.value);},450);
+}
+function saveCurrentPassageSnapshot(){
+ if(!currentAnalysis?.text)return;
+ let record=savedPassages.find(x=>x.id===activeSavedPassageId&&x.text===currentAnalysis.text);
+ if(!record)record=savePassageDraft(currentAnalysis.text);
+ if(!record)return;
+ record.analyzed=true;record.updatedAt=new Date().toISOString();
+ record.analysisSnapshot={
+  tokens:currentAnalysis.tokens.map(passageTokenSnapshot),
+  originalTokens:(currentAnalysis.originalTokens||currentAnalysis.tokens).map(passageTokenSnapshot),
+  manualBoundaryCorrections:Array.isArray(currentAnalysis.manualBoundaryCorrections)?currentAnalysis.manualBoundaryCorrections:[],
+  engine:currentAnalysis.engine||'Saved passage analysis',
+  reviewTotal:currentAnalysis.reviewTotal||0
+ };
+ queueTrackerWrite('savedPassages',savedPassages);renderSavedPassages();
+}
+function buildSavedPassageDebug(tokens){
+ const rows=tokens.map(t=>({surface:t.surface,index:t.index,end:t.end,word:t.word}));
+ return {rawSegments:rows.map(t=>({surface:t.surface,index:t.index,end:t.end,isWordLike:true})),wordLikeSegments:rows,afterKanaWordMerge:rows,afterKnownSurfaceMerge:rows,afterInflectionMerge:rows,afterLeadingParticleSplit:rows,afterParticleTrim:rows,decisions:rows.map(t=>({...t,canonical:t.word,decision:'saved-analysis',reason:'Restored from saved passage snapshot'}))};
+}
+function restoreSavedPassage(id){
+ const record=savedPassages.find(x=>x.id===id);if(!record)return;
+ activeSavedPassageId=record.id;record.updatedAt=new Date().toISOString();queueTrackerWrite('savedPassages',savedPassages);const input=document.getElementById('passageInput');input.value=record.text||'';
+ if(passageAutosaveTimer){clearTimeout(passageAutosaveTimer);passageAutosaveTimer=0;}
+ boundaryEditMode=false;selectedWordIndex=null;boundaryUndoStack=[];
+ const snap=record.analysisSnapshot;
+ if(snap&&Array.isArray(snap.tokens)){
+  const tokens=snap.tokens.map(raw=>{const token={...raw};const entry=getEntry(token.word)||getOrCreate(token.word,token.surface);token.entryKey=entry.key;token.entryRef=entry;return token;});
+  const originalTokens=(Array.isArray(snap.originalTokens)?snap.originalTokens:snap.tokens).map(raw=>({...raw}));
+  const unique=new Map();for(const token of tokens){const entry=getEntry(token.word)||getOrCreate(token.word,token.surface);token.entryKey=entry.key;token.entryRef=entry;if(!unique.has(entry.key))unique.set(entry.key,{key:entry.key,word:entry.word,entry,surfaces:[],count:0});const item=unique.get(entry.key);item.count++;if(!item.surfaces.includes(token.surface))item.surfaces.push(token.surface);}
+  currentAnalysis={text:record.text,tokens,originalTokens,unique:[...unique.values()],debug:buildSavedPassageDebug(tokens),engine:snap.engine||'Restored saved passage',reviewTotal:snap.reviewTotal||0,manualBoundaryCorrections:Array.isArray(snap.manualBoundaryCorrections)?snap.manualBoundaryCorrections:[]};
+  document.getElementById('results').classList.remove('hidden');renderAnalysis(false);updateCount();
+ }else{
+  currentAnalysis=null;document.getElementById('results').classList.add('hidden');
+ }
+ document.getElementById('editBoundariesBtn').setAttribute('aria-pressed','false');
+ renderSavedPassages();showToast(record.analysisSnapshot?'Saved passage restored.':'Passage text restored. Tap Analyze to process it.');
+}
+function restoreMostRecentSavedPassage(){
+ if(!savedPassages.length){renderSavedPassages();return;}
+ const record=savedPassages.find(x=>x.id===activeSavedPassageId)||savedPassages.slice().sort((a,b)=>(Date.parse(b.updatedAt||b.createdAt||0)||0)-(Date.parse(a.updatedAt||a.createdAt||0)||0))[0];
+ if(record)restoreSavedPassage(record.id);
+}
+function renderSavedPassages(){
+ const host=document.getElementById('savedPassagesList');if(!host)return;
+ const count=document.getElementById('savedPassageCount');if(count)count.textContent=`${savedPassages.length} saved`;
+ host.replaceChildren();
+ if(!savedPassages.length){host.innerHTML='<div class="empty">Your passages will appear here after you paste or analyze one.</div>';return;}
+ const sorted=savedPassages.slice().sort((a,b)=>(Date.parse(b.updatedAt||b.createdAt||0)||0)-(Date.parse(a.updatedAt||a.createdAt||0)||0));
+ for(const record of sorted){
+  const row=document.createElement('div');row.className='saved-passage-row';
+  const main=document.createElement('div');main.className='saved-passage-main';
+  const title=document.createElement('div');title.className='saved-passage-title';title.textContent=(record.text||'').replace(/\s+/g,' ').slice(0,90)||'Untitled passage';
+  const meta=document.createElement('div');meta.className='saved-passage-meta';const date=new Date(record.updatedAt||record.createdAt||Date.now());meta.textContent=`${record.analysisSnapshot?'Analyzed · ':'Draft · '}${Number.isNaN(date.getTime())?'Saved':date.toLocaleString()}`;
+  main.append(title,meta);
+  const actions=document.createElement('div');actions.className='saved-passage-actions';
+  const open=document.createElement('button');open.className='btn soft';open.type='button';open.textContent='Open';open.addEventListener('click',()=>restoreSavedPassage(record.id));
+  const del=document.createElement('button');del.className='btn danger';del.type='button';del.textContent='Delete';del.addEventListener('click',()=>{if(!confirm('Delete this saved passage? This will not delete its vocabulary entries.'))return;savedPassages=savedPassages.filter(x=>x.id!==record.id);if(activeSavedPassageId===record.id)activeSavedPassageId=null;queueTrackerWrite('savedPassages',savedPassages);renderSavedPassages();if(currentAnalysis?.text===record.text){currentAnalysis=null;document.getElementById('results').classList.add('hidden');}});
+  actions.append(open,del);row.append(main,actions);host.append(row);
+ }
+}
+function manualDictionaryKey(word){return norm(word||'');}
+function getManualDictionaryEntry(word){
+ const key=manualDictionaryKey(word);if(!key)return null;
+ return manualDictionaryEntries[key]||Object.values(manualDictionaryEntries).find(entry=>manualDictionaryKey(entry.word)===key)||null;
+}
+window.getManualDictionaryEntry=getManualDictionaryEntry;
+window.renderManualDictionaryEntryHtml=entry=>{
+ if(!entry)return '';
+ return `<div class="jpdict-head">${esc(entry.word)}</div>${entry.reading?`<div class="jpdict-reading">${esc(entry.reading)}</div>`:''}${entry.meaning?`<div class="jpdict-gloss">${esc(entry.meaning).replace(/\n/g,'<br>')}</div>`:''}<div class="jpdict-meta">Your manual dictionary entry</div><button class="manual-dict-action" type="button" data-manual-dict-edit="${esc(entry.word)}">Edit manual entry</button>`;
+};
+function clearManualDictionaryForm(){document.getElementById('customDictWord').value='';document.getElementById('customDictReading').value='';document.getElementById('customDictMeaning').value='';document.getElementById('customDictEditingKey').value='';document.getElementById('saveCustomDictBtn').textContent='Save dictionary entry';}
+function saveManualDictionaryEntry(){
+ const word=document.getElementById('customDictWord').value.trim(),reading=document.getElementById('customDictReading').value.trim(),meaning=document.getElementById('customDictMeaning').value.trim(),oldKey=document.getElementById('customDictEditingKey').value;
+ if(!word||!hasJapanese(word)){showToast('Enter a Japanese word first.');return;}
+ if(!reading&&!meaning){showToast('Enter a reading, a definition, or both.');return;}
+ const key=manualDictionaryKey(word);if(!key){showToast('That word could not be saved.');return;}
+ if(oldKey&&oldKey!==key)delete manualDictionaryEntries[oldKey];
+ manualDictionaryEntries[key]={word,reading,meaning,updatedAt:new Date().toISOString()};
+ queueTrackerWrite('manualDictionaryEntries',manualDictionaryEntries);clearManualDictionaryForm();renderManualDictionaryEntries();
+ showToast('Manual dictionary entry saved. Vocabulary status was not changed.');
+}
+function editManualDictionaryEntry(key){
+ const entry=manualDictionaryEntries[key];if(!entry)return;
+ document.getElementById('customDictWord').value=entry.word||'';document.getElementById('customDictReading').value=entry.reading||'';document.getElementById('customDictMeaning').value=entry.meaning||'';document.getElementById('customDictEditingKey').value=key;document.getElementById('saveCustomDictBtn').textContent='Update dictionary entry';
+ document.getElementById('manualDictionaryPanel').scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('customDictWord').focus({preventScroll:true});
+}
+function renderManualDictionaryEntries(){
+ const host=document.getElementById('customDictEntriesList');if(!host)return;host.replaceChildren();
+ const entries=Object.entries(manualDictionaryEntries).sort((a,b)=>(a[1].word||'').localeCompare(b[1].word||'','ja'));
+ if(!entries.length){host.innerHTML='<div class="empty">No manual dictionary entries yet.</div>';return;}
+ for(const [key,entry] of entries){const row=document.createElement('div');row.className='custom-dictionary-row';const info=document.createElement('div');info.className='custom-dictionary-info';const word=document.createElement('div');word.className='custom-dictionary-word';word.textContent=entry.word;const detail=document.createElement('div');detail.className='custom-dictionary-detail';detail.textContent=[entry.reading,entry.meaning].filter(Boolean).join(' · ');info.append(word,detail);const actions=document.createElement('div');actions.className='custom-dictionary-actions';const edit=document.createElement('button');edit.className='btn';edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>editManualDictionaryEntry(key));const del=document.createElement('button');del.className='btn danger';del.type='button';del.textContent='Delete';del.addEventListener('click',()=>{if(!confirm(`Delete the manual dictionary entry for ${entry.word}?`))return;delete manualDictionaryEntries[key];queueTrackerWrite('manualDictionaryEntries',manualDictionaryEntries);renderManualDictionaryEntries();});actions.append(edit,del);row.append(info,actions);host.append(row);}
+}
+window.openManualDictionaryEditor=word=>{
+ showPage('words');
+ const entry=getManualDictionaryEntry(word);const key=manualDictionaryKey(entry?.word||word);
+ if(entry)editManualDictionaryEntry(key);
+ else{clearManualDictionaryForm();document.getElementById('customDictWord').value=word||'';document.getElementById('manualDictionaryPanel').scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('customDictReading').focus({preventScroll:true});}
+};
+
 function showToast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2400);}
 function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='words')renderVocab();if(name==='analyze'&&currentAnalysis)renderAnalysis();}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.getElementById('analyzeBtn').addEventListener('click',analyzePassage);
+document.getElementById('passageInput').addEventListener('input',()=>{
+ const input=document.getElementById('passageInput');
+ if(currentAnalysis&&input.value!==currentAnalysis.text){currentAnalysis=null;document.getElementById('results').classList.add('hidden');boundaryEditMode=false;selectedWordIndex=null;}
+ schedulePassageAutosave();
+});
+document.getElementById('saveCustomDictBtn').addEventListener('click',saveManualDictionaryEntry);
+document.getElementById('clearCustomDictBtn').addEventListener('click',clearManualDictionaryForm);
+document.getElementById('studyFilter').addEventListener('change',event=>{try{localStorage.setItem('jp-word-tracker-study-filter-v1',event.target.value);}catch{};if(window.studySessionState){window.studySessionState={index:0,revealed:false,completed:0,recent:[],currentEntry:null};renderStudyCard();}});
+document.getElementById('studyScope').addEventListener('change',()=>{if(window.studySessionState){window.studySessionState={index:0,revealed:false,completed:0,recent:[],currentEntry:null};renderStudyCard();}});
 document.getElementById('downloadDiagnosticsBtn').addEventListener('click',downloadDiagnosticReport);
 document.getElementById('editBoundariesBtn').addEventListener('click',()=>{
  if(!currentAnalysis){showToast('Analyze a passage before editing its boundaries.');return;}
@@ -3482,6 +3677,8 @@ document.getElementById('importFile').addEventListener('change',e=>{if(e.target.
 document.getElementById('engineStatus').textContent='Loading saved vocabulary into browser storage…';
 load().then(()=>{
  updateCount();
+ try{const savedFilter=localStorage.getItem('jp-word-tracker-study-filter-v1');if(savedFilter&&document.querySelector(`#studyFilter option[value="${savedFilter}"]`))document.getElementById('studyFilter').value=savedFilter;}catch{}
+ renderSavedPassages();renderManualDictionaryEntries();restoreMostRecentSavedPassage();
  document.getElementById('engineStatus').textContent='Loading Kuromojin morphology + 10ten dictionary modules…';
 }).catch(error=>{
  console.error('Could not initialize tracker storage',error);
@@ -3501,9 +3698,13 @@ function studyCandidates(){
  }else{
   source=(currentAnalysis?.unique||[]).map(item=>item.entry||getEntry(item.word)).filter(Boolean);
  }
+ const filter=document.getElementById('studyFilter')?.value||'review';
+ const allowed={unknown:new Set(['pending','unknown']),learning:new Set(['pending','unknown','meaning','reading']),review:new Set(['pending','unknown','meaning','reading','rusty']),all:new Set(['pending','unknown','meaning','reading','rusty','known'])}[filter]||new Set(['pending','unknown','meaning','reading','rusty']);
  const seen=new Set();
  return source.filter(e=>{
-  if(!e||e.deleted||!e.key||seen.has(e.key)||normalizeStatus(e.status)==='skipped')return false;
+  if(!e||e.deleted||!e.key||seen.has(e.key))return false;
+  const status=normalizeStatus(e.status);
+  if(status==='skipped'||!allowed.has(status))return false;
   seen.add(e.key);
   return true;
  });
@@ -5240,6 +5441,8 @@ async function queryDictionary(surface,lemma){
 // with the flashcard UI. These functions live inside this IIFE, so expose a small
 // safe wrapper rather than calling their private names from the earlier app script.
 window.getFlashcardDictionaryAnswer = async function(word){
+ const manual=window.getManualDictionaryEntry?.(word);
+ if(manual)return {html:`<div class="jpdict-candidate">${window.renderManualDictionaryEntryHtml(manual)}</div>`,found:true,manual:true};
  const result=await queryDictionary(word,word);
  if(result.notReady)return {notReady:true};
  if(!result.found?.length)return {found:false};
@@ -5265,16 +5468,23 @@ async function lookupForTarget(target,x,y){
  if(activeDictTarget===target&&activeDictKey===key){positionDictPopup(x,y);return;}
  activeDictTarget=target;activeDictKey=key;const serial=++dictLookupSerial;
  clearTimeout(dictHideTimer);
- if(!jpdictReady){showDictPopup(`<div class="jpdict-loading"><strong>Japanese dictionary</strong><br>Use Download / update word dictionary in Analyze Passage to enable readings and definitions. The first setup requires internet.</div>`,x,y);return;}
+ const manual=window.getManualDictionaryEntry?.(lemma)||window.getManualDictionaryEntry?.(surface);
+ if(manual){showDictPopup(window.renderManualDictionaryEntryHtml(manual),x,y);return;}
+ const addManualButton=`<button class="manual-dict-action" type="button" data-manual-dict-add="${escapeHtml(lemma||surface)}">Add manual reading / definition</button>`;
+ if(!jpdictReady){showDictPopup(`<div class="jpdict-loading"><strong>Japanese dictionary</strong><br>Use Download / update word dictionary in Analyze Passage to enable automatic lookup.</div>${addManualButton}`,x,y);return;}
  showDictPopup(`<div class="jpdict-loading">Looking up ${escapeHtml(surface)}…</div>`,x,y);
  const result=await queryDictionary(surface,lemma);
  if(serial!==dictLookupSerial||activeDictTarget!==target)return;
  if(result.notReady){showDictPopup('<div class="jpdict-loading">Dictionary is not ready yet.</div>',x,y);return;}
- if(!result.found.length){showDictPopup(`<div class="jpdict-no-result"><strong>${escapeHtml(surface)}</strong><br>No exact dictionary match found. This may be an inflected form or an uncommon name.</div>`,x,y);return;}
+ if(!result.found.length){showDictPopup(`<div class="jpdict-no-result"><strong>${escapeHtml(surface)}</strong><br>No exact dictionary match found. This may be an inflected form or an uncommon name.</div>${addManualButton}`,x,y);return;}
  const content=result.found.slice(0,4).map(({match,term},i)=>`<div class="jpdict-candidate">${i?'<div class="jpdict-source">Other possible match</div>':''}${renderWordResult(match,surface)}${term!==surface?`<div class="jpdict-meta">Matched dictionary form from ${escapeHtml(term)}</div>`:''}</div>`).join('');
  showDictPopup(content,x,y);
 }
 document.addEventListener('click',ev=>{
+ const manualEdit=ev.target?.closest?.('[data-manual-dict-edit]');
+ if(manualEdit){ev.preventDefault();ev.stopPropagation();const word=manualEdit.dataset.manualDictEdit;hideDictPopup();window.openManualDictionaryEditor?.(word);return;}
+ const manualAdd=ev.target?.closest?.('[data-manual-dict-add]');
+ if(manualAdd){ev.preventDefault();ev.stopPropagation();const word=manualAdd.dataset.manualDictAdd;hideDictPopup();window.openManualDictionaryEditor?.(word);return;}
  const target=ev.target?.closest?.('[data-jpdict]');
  if(target){
   // Boundary editor taps are editing actions, never dictionary lookups.
